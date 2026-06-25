@@ -1,0 +1,345 @@
+==============================================================================
+  VALOR.IA - REQUISITOS COMPLETOS PARA EXECUCAO
+  (Gerado a partir da leitura do codigo-fonte do projeto)
+==============================================================================
+
+AVISO: Este documento foi gerado lendo os arquivos reais do software.
+Siga cada secao em ordem para garantir funcionamento completo.
+
+==============================================================================
+1. PYTHON
+==============================================================================
+
+Versao minima: Python 3.10
+Versao recomendada: Python 3.11 ou superior
+
+  O codigo usa sintaxe de uniao de tipos (str | None) que exige Python 3.10+.
+  Os arquivos __pycache__ mostram uso de Python 3.11, 3.13 e 3.14.
+
+Download:
+  https://www.python.org/downloads/
+
+Verificar instalacao:
+  python --version
+
+IMPORTANTE: Marque "Add Python to PATH" durante a instalacao no Windows.
+
+==============================================================================
+2. PACOTES PYTHON (pip)
+==============================================================================
+
+Execute os comandos abaixo no terminal dentro da pasta do projeto:
+
+  pip install flask
+  pip install vosk
+  pip install edge-tts
+  pip install pytest          (apenas para rodar os testes, opcional)
+
+Ou instale tudo de uma vez com o arquivo requirements.txt:
+
+  pip install -r requirements.txt
+
+OBS: Os pacotes flask_cors, pydub e pyttsx3 NAO precisam ser instalados
+via pip. O projeto possui versoes locais (shims) na pasta raiz:
+  - flask_cors/   -> shim interno para CORS
+  - pydub/        -> shim interno para audio (usa ffmpeg via subprocess)
+  - pyttsx3/      -> shim interno para TTS local (usa PowerShell/SAPI no Windows)
+
+==============================================================================
+3. FFMPEG (obrigatorio para audio de navegador/mobile)
+==============================================================================
+
+O ffmpeg e necessario para decodificar formatos de audio vindos do navegador
+ou do app mobile (webm, ogg, mp3, mp4/aac). Para audio WAV puro do ESP32,
+o ffmpeg nao e estritamente necessario, mas e recomendado.
+
+Download oficial: https://ffmpeg.org/download.html
+
+No Windows:
+  1. Baixe o build "essentials" ou "full" para Windows em:
+       https://www.gyan.dev/ffmpeg/builds/
+  2. Extraia o zip em qualquer pasta (ex: C:\ffmpeg)
+  3. Adicione a pasta "bin" ao PATH do sistema:
+       Painel de Controle > Sistema > Variaveis de Ambiente
+       Em "Path" adicione: C:\ffmpeg\bin
+  4. Reinicie o terminal e verifique:
+       ffmpeg -version
+
+No Linux/Ubuntu:
+  sudo apt install ffmpeg
+
+No macOS:
+  brew install ffmpeg
+
+==============================================================================
+4. MODELO VOSK (reconhecimento de fala offline em Portugues)
+==============================================================================
+
+O projeto ja inclui o modelo na pasta: vosk-model-pt/
+
+Se a pasta estiver ausente ou corrompida, baixe novamente:
+  Modelo PT-BR pequeno: https://alphacephei.com/vosk/models
+  Arquivo: vosk-model-small-pt-0.3.zip (ou vosk-model-pt-fb-v0.1-20220516_2113.zip)
+
+  Extraia de forma que a estrutura seja:
+    <pasta_do_projeto>/vosk-model-pt/
+      am/
+      conf/
+      graph/
+      ivector/
+      rescore/
+
+Para ATIVAR o Vosk, defina a variavel de ambiente:
+  Windows PowerShell:  $env:USE_VOSK = "1"
+  Windows CMD:         set USE_VOSK=1
+  Linux/Mac:           export USE_VOSK=1
+
+Por padrao USE_VOSK=0 (desativado). Sem Vosk, o endpoint /api/audio retorna
+erro STT, mas /api/text funciona normalmente.
+
+==============================================================================
+5. SQLITE3 DLL (Windows - ja incluso no projeto)
+==============================================================================
+
+O projeto inclui em sql/sqlite3.dll e sql/sqlite3.def um runtime customizado
+do SQLite para Windows. O codigo carrega automaticamente esse arquivo.
+
+Nenhuma acao adicional e necessaria nesse ponto.
+O banco de dados (finance.db) e criado automaticamente na primeira execucao.
+
+==============================================================================
+6. VARIAVEIS DE AMBIENTE OPCIONAIS
+==============================================================================
+
+Todas sao opcionais. Os valores padrao funcionam sem configuracao.
+
+  USE_VOSK=1                    Ativa o STT offline com Vosk (padrao: 0)
+  VOSK_MODEL_DIR=<caminho>      Caminho do modelo Vosk (padrao: ./vosk-model-pt)
+  TTS_ENGINE=auto               Motor TTS: "auto", "edge" ou "local" (padrao: auto)
+                                  "auto" tenta edge-tts online, cai para local
+                                  "edge" usa Microsoft Edge TTS (requer internet)
+                                  "local" usa SAPI/PowerShell do Windows
+  TTS_EDGE_VOICE=pt-BR-FranciscaNeural   Voz do edge-tts (padrao: pt-BR-FranciscaNeural)
+  DEFAULT_API_HOST=127.0.0.1    Host da API Flask (padrao: 127.0.0.1)
+  DEFAULT_API_PORT=5005         Porta da API Flask (padrao: 5005)
+  API_CORS_ALLOWED_ORIGINS=*    Origens CORS permitidas
+  MAX_AUDIO_UPLOAD_BYTES=8388608  Limite de upload de audio em bytes (padrao: 8 MB)
+
+==============================================================================
+7. COMO RODAR O SERVIDOR (Backend Python)
+==============================================================================
+
+Abra o terminal na pasta raiz do projeto (onde esta a pasta "app/") e execute:
+
+  python -m app.main
+
+O servidor inicia em: http://127.0.0.1:5005
+
+Opcoes de linha de comando disponiveis:
+  --host 0.0.0.0         Escuta em todas as interfaces (necessario para ESP32)
+  --port 5005            Porta (padrao: 5005)
+  --no-api               Nao inicia o servidor Flask (apenas console)
+  --disable-tts          Desativa geracao de TTS no console
+  --ssl                  Serve a API via HTTPS (certificado ad-hoc)
+  --read-only            Modo somente leitura (nao executa comandos)
+
+Exemplo para uso com ESP32 (aceita conexoes da rede local):
+  python -m app.main --host 0.0.0.0 --port 5005
+
+Acesse a interface web em:
+  http://localhost:5005        (dashboard principal)
+  http://localhost:5005/mobile (interface mobile)
+
+==============================================================================
+8. ESTRUTURA DE PASTAS NECESSARIA
+==============================================================================
+
+A estrutura minima para o servidor funcionar:
+
+  <raiz do projeto>/
+  ├── app/
+  │   ├── __init__.py
+  │   ├── main.py
+  │   ├── api.py
+  │   ├── core.py
+  │   ├── config.py
+  │   ├── db.py
+  │   ├── stt.py
+  │   ├── tts.py
+  │   ├── nlu.py
+  │   ├── number_normalizer_ptbr.py
+  │   ├── sqlite_runtime.py
+  │   ├── ai/
+  │   ├── static/         (CSS e JS da interface)
+  │   └── templates/      (index.html)
+  ├── flask_cors/         (shim local - NAO instale via pip)
+  ├── pydub/              (shim local - NAO instale via pip)
+  ├── pyttsx3/            (shim local - NAO instale via pip)
+  ├── internal_libs/      (bibliotecas internas de audio/TTS/HTTP)
+  ├── sql/
+  │   └── sqlite3.dll     (runtime SQLite para Windows)
+  ├── vosk-model-pt/      (modelo de fala PT-BR)
+  │   ├── am/
+  │   ├── conf/
+  │   ├── graph/
+  │   ├── ivector/
+  │   └── rescore/
+  ├── models/             (criado automaticamente, armazena nlu_model.json)
+  ├── tts_output/         (criado automaticamente, arquivos de audio TTS)
+  └── requirements.txt
+
+As pastas "models/" e "tts_output/" sao criadas automaticamente na
+primeira execucao. O arquivo finance.db (banco de dados) tambem e
+criado automaticamente na raiz do projeto.
+
+==============================================================================
+9. ARDUINO / ESP32 (Hardware de voz fisico - OPCIONAL)
+==============================================================================
+
+O ESP32 e o cliente de voz fisico. O servidor Flask funciona sem ele.
+O ESP32 grava audio e envia para o servidor via Wi-Fi.
+
+--- 9.1 SOFTWARE NECESSARIO ---
+
+  Arduino IDE versao 2.x ou superior
+  Download: https://www.arduino.cc/en/software
+
+  Suporte a ESP32 na Arduino IDE:
+  1. Abra Arduino IDE
+  2. Va em: Arquivo > Preferencias
+  3. Em "URLs adicionais para Gerenciador de Placas" adicione:
+       https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json
+  4. Va em: Ferramentas > Placa > Gerenciador de Placas
+  5. Pesquise "esp32" e instale "esp32 by Espressif Systems" (versao 2.x ou 3.x)
+
+  Biblioteca ArduinoJson v6.x:
+  1. Va em: Sketch > Incluir Biblioteca > Gerenciar Bibliotecas
+  2. Pesquise "ArduinoJson" e instale a versao 6.x (NAO a 7.x)
+
+  Bibliotecas incluidas no ESP32 core (nao precisam ser instaladas):
+    - WiFi.h
+    - HTTPClient.h
+    - driver/i2s.h
+    - esp_heap_caps.h
+
+--- 9.2 HARDWARE NECESSARIO ---
+
+  Componente               | Funcao                | GPIO padrao no codigo
+  -------------------------|---------------------- |----------------------
+  ESP32 (com PSRAM ideal)  | Microcontrolador      | -
+  Microfone INMP441        | Captura de voz (I2S)  | BCLK=33, WS=25, SD=32
+  Amplificador MAX98357A   | Audio de saida (I2S)  | BCLK=26, LRCLK=27, DIN=22
+  Push button              | Botao push-to-talk    | GPIO15 (pull-up interno)
+  LED (ou built-in)        | Indicador de status   | GPIO2
+
+  Ligacoes eletricas:
+  - Todos os GND em comum (ESP32 + INMP441 + MAX98357A)
+  - INMP441: alimentado com 3.3V do ESP32
+  - MAX98357A: alimentado com 5V (USB)
+  - ESP32: alimentado via USB (5V) ou regulado 3.3V
+
+--- 9.3 CONFIGURACAO DO FIRMWARE ---
+
+  Abra o arquivo: firmware/esp32_voice_client/esp32_voice_client.ino
+
+  Edite as constantes no topo do arquivo:
+
+    constexpr char WIFI_SSID[] = "NOME_DA_SUA_REDE";
+    constexpr char WIFI_PASS[] = "SENHA_DA_REDE";
+    constexpr char SERVER_HOST[] = "IP_DO_PC";   // ex: "192.168.1.100"
+    constexpr uint16_t SERVER_PORT = 5005;
+
+  Para descobrir o IP do PC com o servidor:
+    Windows: ipconfig (procure "Endereco IPv4")
+    Linux:   ip addr ou hostname -I
+
+  ATENCAO: O servidor Flask deve estar rodando com --host 0.0.0.0 para
+  aceitar conexoes do ESP32 na rede local.
+
+--- 9.4 UPLOAD DO FIRMWARE ---
+
+  1. Conecte o ESP32 via USB ao computador
+  2. Em Arduino IDE: Ferramentas > Placa > ESP32 Arduino > selecione sua placa
+     (ex: "ESP32 Dev Module" ou "DOIT ESP32 DEVKIT V1")
+  3. Ferramentas > Porta > selecione a porta COM do ESP32
+  4. Ferramentas > Particao: "Default 4MB with spiffs" ou similar
+  5. Clique em Upload (seta ->)
+
+  Flags de compilacao recomendadas (ja ativas no ESP32 core por padrao):
+    -std=gnu++17   (necessario para std::vector e outros recursos C++17)
+
+==============================================================================
+10. ENDPOINTS DA API (referencia rapida)
+==============================================================================
+
+  GET  /                    Interface web principal
+  GET  /mobile              Interface web mobile
+  POST /api/text            Comando por texto JSON: {"text": "seu comando"}
+  POST /api/audio           Comando por audio WAV/WebM/OGG (body ou multipart)
+  GET  /api/tts/<file_id>   Download do audio TTS gerado
+  GET  /api/summary         Resumo financeiro atual
+  GET  /api/planner         Dados do planejamento financeiro
+  GET  /api/goals           Lista de metas
+  POST /api/goals           Criar nova meta
+  DELETE /api/goals/<id>    Remover meta
+  GET  /api/tips            Dicas financeiras
+  GET  /api/plans           Planos recorrentes
+  GET  /api/logs            Logs de comandos
+  GET  /api/transactions/recent  Ultimas transacoes
+
+==============================================================================
+11. CHECKLIST DE VERIFICACAO
+==============================================================================
+
+  [ ] Python 3.10+ instalado e no PATH
+  [ ] pip install flask vosk edge-tts executado com sucesso
+  [ ] ffmpeg instalado e acessivel no PATH (ffmpeg -version funciona)
+  [ ] Pasta vosk-model-pt/ presente com subpastas am/, conf/, graph/, etc.
+  [ ] Pasta sql/ presente com sqlite3.dll (Windows)
+  [ ] Pasta app/templates/ com index.html
+  [ ] Pasta app/static/ com app.js e styles.css
+  [ ] Pastas flask_cors/, pydub/, pyttsx3/, internal_libs/ presentes
+  [ ] python -m app.main inicia sem erros
+  [ ] http://localhost:5005 abre no navegador
+
+  Para ESP32 (opcional):
+  [ ] Arduino IDE 2.x instalado
+  [ ] Suporte ESP32 instalado no gerenciador de placas
+  [ ] Biblioteca ArduinoJson 6.x instalada
+  [ ] WIFI_SSID e WIFI_PASS editados no .ino
+  [ ] SERVER_HOST editado com IP do PC servidor
+  [ ] Servidor rodando com --host 0.0.0.0
+  [ ] Firmware enviado com sucesso ao ESP32
+
+==============================================================================
+12. PROBLEMAS COMUNS
+==============================================================================
+
+PROBLEMA: ModuleNotFoundError: No module named 'flask'
+SOLUCAO:  pip install flask
+
+PROBLEMA: ModuleNotFoundError: No module named 'vosk'
+SOLUCAO:  pip install vosk
+
+PROBLEMA: "Decoder could not parse audio. Missing ffmpeg in PATH"
+SOLUCAO:  Instale o ffmpeg e adicione ao PATH (ver secao 3)
+
+PROBLEMA: "USE_VOSK=1, mas o diretorio do modelo nao foi encontrado"
+SOLUCAO:  Verifique se a pasta vosk-model-pt/ existe com todos os arquivos
+
+PROBLEMA: Porta 5005 em uso
+SOLUCAO:  python -m app.main --port 5006
+
+PROBLEMA: ESP32 nao conecta ao servidor
+SOLUCAO:  Certifique-se que o servidor roda com --host 0.0.0.0 e que
+          SERVER_HOST no .ino aponta para o IP correto do PC.
+          Verifique se o firewall do Windows permite conexoes na porta 5005.
+
+PROBLEMA: TTS nao funciona (sem resposta em audio)
+SOLUCAO:  edge-tts requer conexao com internet. Para TTS offline, o sistema
+          usa PowerShell + System.Speech (Windows). Se ambos falharem,
+          defina TTS_ENGINE=local e verifique vozes do sistema.
+
+==============================================================================
+FIM DO DOCUMENTO
+==============================================================================

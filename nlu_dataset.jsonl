@@ -1,0 +1,78 @@
+{"text":"adicione 20 mil reais em comida","intent":"add_expense","success":true}
+{"text":"criar meta viagem de 5000 em 10 meses","intent":"add_goal","success":true}
+{"text":"simular 6 meses","intent":"simulate_scenario","success":true}
+{"text":"mostrar planejamento","intent":"planner_overview","success":true}
+{"text":"Adicionar 1 milhão (1000000) de reais","intent":"add_income","success":true}
+{"text":"criar meta carro de 115000 em 10 meses","intent":"add_goal","success":true}
+{"text":"simular 12 meses","intent":"simulate_scenario","success":true}
+{"text":"Adicione 10 mil reais","intent":"add_expense","success":true}
+{"text":"qual meu saldo","intent":"balance","success":true}
+{"text":"simular doze meses","intent":"simulate_scenario","success":true}
+{"text":"e adicionar dez mil reais","intent":"add_income","success":true}
+{"text":"mostrar alertas","intent":"show_alerts","success":true}
+{"text":"explicar previsao do mes","intent":"explain_forecast","success":true}
+{"text":"Adicionar 10 mil reais","intent":"add_expense","success":true}
+{"text":"Adicione mil reais","intent":"add_income","success":true}
+{"text":"Adicione 2 mil reais","intent":"add_income","success":true}
+{"text":"adicionar dez mil reais","intent":"add_income","success":true}
+{"text":"adicione um saldo de vinte mil reais","intent":"add_income","success":true}
+{"text":"adicione vinte mil reais","intent":"add_income","success":true}
+{"text":"Adicionar 25 mil reais","intent":"add_income","success":true}
+{"text":"Adicionar gasto 30 reais em comida","intent":"add_expense","success":true}
+{"text":"qual é meu saldo","intent":"balance","success":true}
+{"text":"planejar despesa de 1200 reais em aluguel","intent":"plan_expense","success":true}
+{"text":"Remover meta Japao","intent":"remove_goal","success":true}
+{"text":"Adicione 50 reais em comida","intent":"add_expense","success":true}
+{"text":"Adicione 1200 reais em aluguel","intent":"add_expense","success":true}
+{"text":"adicione vinte reais e aluguel","intent":"add_expense","success":true}
+{"text":"explicar previsão do mês","intent":"explain_forecast","success":true}
+{"text":"Adicionar 10000000000 reais","intent":"add_income","success":true}
+{"text":"me de uma dica financeira","intent":"financial_tip","success":true}
+{"text":"mostrar planejamento financeiro","intent":"planner_overview","success":true}
+{"text":"criar meta viagem de 5000","intent":"add_goal","success":true}
+{"text":"anotei um gasto de 30 em alimentação","intent":"add_expense","success":true}
+{"text":"criar meta de 2000 para viagem","intent":"add_goal","success":true}
+{"text":"adicionar meta de criação de web saite mil reais","intent":"contribute_goal","success":true}
+{"text":"me dê uma dica financeira","intent":"financial_tip","success":true}
+{"text":"quanto gastei este mês","intent":"add_expense","success":true}
+{"text":"qual o meu saldo","intent":"balance","success":true}
+{"text":"quanto já gastei neste mês","intent":"add_expense","success":true}
+{"text":"aportar 100 na meta Viagem","intent":"contribute_goal","success":true}
+{"text":"aportar 100 na meta viagem japao","intent":"contribute_goal","success":true}
+{"text":"adicione é uma entrada de mil reais","intent":"add_income","success":true}
+{"text":"adicione gastou cinquenta reais em comida","intent":"add_expense","success":true}
+{"text":"como meu saldo","intent":"balance","success":true}
+{"text":"caiu meu freelance de oitocentos reais","intent":"add_income","success":true}
+{"text":"limite de trezentos reais para lazer","intent":"add_expense","success":true}
+{"text":"definir orçamento de quinhentos reais para limitação","intent":"set_budget","success":true}
+{"text":"com o meu perfil financeiro","intent":"show_profile","success":true}
+{"text":"mostrar letras","intent":"planner_overview","success":true}
+{"text":"qual não saldo","intent":"balance","success":true}
+{"text":"mostrar minhas metas","intent":"list_goals","success":true}
+{"text":"tirei 50 reais da carteira","intent":"add_expense","success":true}
+{"text":"comprei pao por 12 reais","intent":"add_expense","success":true}
+{"text":"anota gasto de 40 com transporte","intent":"add_expense","success":true}
+{"text":"recebi 2500 de salario","intent":"add_income","success":true}
+{"text":"anote despesa de cinquenta reais com lazer","intent":"add_expense","success":true}
+{"text":"caio freelance de mil reais","intent":"add_income","success":true}
+{"text":"gasto de 5000 em alimento","intent":"plan_expense","success":true}
+{"text":"entrada de 50 reais","intent":"add_income","success":true}
+{"text":"paguei 80 reais de farmácia","intent":"add_expense","success":true}
+{"text":"aportar 200 na meta viagem japao","intent":"contribute_goal","success":true}
+{"text":"quando eu diria","intent":"show_alerts","success":true}
+{"text":"aportar 200 na meta fddfsdfsdf","intent":"contribute_goal","success":true}
+{"text":"aportar 200 na meta odeio negros","intent":"contribute_goal","success":true}
+{"text":"35","intent":"add_income","success":true}
+{"text":"40","intent":"add_income","success":true}
+{"text":"adicione cinquenta reais","intent":"add_income","success":true}
+{"text":"criar uma meta de mil reais para carro","intent":"add_goal","success":true}
+{"text":"faça um aporte de mil reais para viagem do japão","intent":"add_income","success":true}
+{"text":"mil e quinze salário","intent":"add_income","success":true}
+{"text":"criar meta viagem de cinco mil","intent":"add_goal","success":true}
+{"text":"aportar 200 na meta viagem","intent":"contribute_goal","success":true}
+{"text":"você me deu uma dica","intent":"financial_tip","success":true}
+{"text":"mostrar alerta","intent":"show_alerts","success":true}
+{"text":"entrada de cinco mil reais","intent":"add_income","success":true}
+{"text":"vinte e cinco mil reais de entrada","intent":"add_income","success":true}
+{"text":"não vai automaticamente","intent":"show_alerts","success":true}
+{"text":"Adicione uma entrada 4000000","intent":"add_income","success":true}

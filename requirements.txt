@@ -1,0 +1,5 @@
+flask
+vosk
+edge-tts
+rich
+pytest

@@ -1,0 +1,2064 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="csrf-token" content="{{ csrf_token|default('', true) }}">
+  <meta name="api-base" content="{{ api_base_url|default('', true) }}">
+  <meta name="author" content="João Carvalho">
+  <meta name="description" content="Valor.ia — assistente financeiro com IA, criado por João Carvalho.">
+  <meta name="copyright" content="© João Carvalho">
+  <title>Valor.ia · por João Carvalho</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111'/%3E%3Cpath d='M18 40V28l8-8 7 7 11-11' fill='none' stroke='%2334d399' stroke-linecap='round' stroke-linejoin='round' stroke-width='5'/%3E%3Cpath d='M42 16h8v8' fill='none' stroke='%2360a5fa' stroke-linecap='round' stroke-linejoin='round' stroke-width='5'/%3E%3C/svg%3E">
+  <script>
+    (() => {
+      try {
+        const s = localStorage.getItem("valoria.theme");
+        const t = s === "dark" || s === "light" ? s
+          : (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light");
+        document.documentElement.dataset.theme = t;
+      } catch(_) { document.documentElement.dataset.theme = "light"; }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&subset=latin,latin-ext&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <div class="app" id="app">
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="sidebar-brand">
+          <div class="brand-icon">
+            <span class="brand-icon-glow" aria-hidden="true"></span>
+            <svg viewBox="0 0 36 36"><path d="M8 24V16l6-6 5 5 8-8" fill="none" stroke="#34d399" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/><path d="M25 7h4v4" fill="none" stroke="#60a5fa" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>
+          </div>
+          <div class="brand-text">
+            <strong>Valor.ia <span class="brand-version">v2</span></strong>
+            <span>Assistente local com voz e texto em português</span>
+          </div>
+        </div>
+
+        <div class="sidebar-status">
+          <span class="sidebar-status-pulse"></span>
+          <div class="sidebar-status-body">
+            <strong>IA online</strong>
+            <small id="sidebar-status-text">Pronta para responder</small>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Menu principal">
+          <span class="sidebar-nav-group">Workspace</span>
+          <button type="button" class="nav-btn is-active" data-screen="inicio">
+            <svg viewBox="0 0 24 24"><path d="M3 12l9-8 9 8"/><path d="M5 10v9a1 1 0 001 1h3v-5h6v5h3a1 1 0 001-1v-9"/></svg>
+            <span>Início</span>
+          </button>
+          <button type="button" class="nav-btn" data-screen="metas">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+            <span>Metas</span>
+          </button>
+
+          <span class="sidebar-nav-group">Inteligência</span>
+          <button type="button" class="nav-btn nav-btn-agente" data-screen="agente">
+            <svg viewBox="0 0 24 24"><path d="M12 2l2.4 5.4L20 9l-4.2 3.6L17 18l-5-3-5 3 1.2-5.4L4 9l5.6-1.6z" fill="currentColor" stroke="none"/></svg>
+            <span>Painel <em class="nav-badge-ia">IA</em></span>
+          </button>
+          <button type="button" class="nav-btn" data-screen="aprender">
+            <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+            <span>Aprender</span>
+          </button>
+
+          <span class="sidebar-nav-group">Suporte</span>
+          <button type="button" class="nav-btn" data-screen="ajuda">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 015.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+            <span>Ajuda</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <article class="sidebar-ai-card" id="sidebar-ai-card">
+          <header class="sidebar-ai-card-head">
+            <span class="sidebar-ai-card-eyebrow">
+              <span class="agent-live-dot"></span>
+              Status do painel
+            </span>
+            <span class="sidebar-ai-card-score" id="sidebar-ai-score">—</span>
+          </header>
+          <p class="sidebar-ai-card-hint">Síntese do painel IA: persona, última leitura e atalho.</p>
+          <div class="sidebar-ai-card-body">
+            <div>
+              <small>Perfil</small>
+              <strong id="sidebar-ai-persona">—</strong>
+            </div>
+            <div>
+              <small>Última análise</small>
+              <strong id="sidebar-ai-last">—</strong>
+            </div>
+          </div>
+          <button type="button" class="sidebar-ai-card-cta" data-screen-link="agente">
+            <span>Abrir painel</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 5l7 7-7 7"/></svg>
+          </button>
+        </article>
+
+        <button type="button" class="nav-btn" id="theme-toggle">
+          <svg viewBox="0 0 24 24" id="theme-icon"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+          <span id="theme-label">Modo escuro</span>
+        </button>
+        <div class="sandbox-badge">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Modo sandbox</span>
+        </div>
+
+        <div class="sidebar-credit" role="contentinfo">
+          <small>Desenvolvido por</small>
+          <strong>João Carvalho</strong>
+          <span class="sidebar-credit-meta">
+            <span aria-hidden="true">©</span>
+            <span id="sidebar-credit-year">2026</span>
+            <span class="sidebar-credit-sep">·</span>
+            <span>Valor.ia</span>
+          </span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="main-header">
+        <button type="button" class="menu-btn" id="menu-toggle" aria-label="Abrir menu">
+          <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="main-header-title">
+          <span class="main-header-eyebrow" id="page-eyebrow">Workspace</span>
+          <h1 class="page-title" id="page-title">Início</h1>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="icon-btn" id="refresh-btn" title="Atualizar dados">
+            <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-2.2-5.9"/><path d="M21 3v6h-6"/></svg>
+          </button>
+          <button type="button" class="icon-btn chat-toggle-btn" id="chat-toggle" title="Abrir chat">
+            <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+            <span class="chat-badge" id="chat-badge" hidden>1</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="screens" id="screens">
+
+        <section class="screen is-active" data-screen="inicio">
+          <article class="page-hero home-hero">
+            <div class="page-hero-decor" aria-hidden="true">
+              <svg viewBox="0 0 400 200" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="homeHeroLine" x1="0" x2="1">
+                    <stop offset="0" stop-color="currentColor" stop-opacity="0"/>
+                    <stop offset=".5" stop-color="currentColor" stop-opacity=".6"/>
+                    <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <path d="M0 140 C 80 80, 140 160, 220 100 S 360 60, 400 110" fill="none" stroke="url(#homeHeroLine)" stroke-width="1.4"/>
+                <path d="M0 60 C 100 120, 180 40, 260 90 S 360 150, 400 70" fill="none" stroke="url(#homeHeroLine)" stroke-width="1"/>
+                <path d="M0 175 C 70 135, 160 180, 250 145 S 355 105, 400 155" fill="none" stroke="url(#homeHeroLine)" stroke-width=".7" opacity=".6"/>
+                <circle cx="40" cy="120" r="2.5" fill="currentColor" opacity=".7"/>
+                <circle cx="160" cy="70" r="2" fill="currentColor" opacity=".5"/>
+                <circle cx="280" cy="140" r="3" fill="currentColor" opacity=".8"/>
+                <circle cx="350" cy="40" r="2" fill="currentColor" opacity=".6"/>
+                <circle cx="385" cy="-15" r="80" fill="none" stroke="currentColor" stroke-width=".8" opacity=".22"/>
+                <circle cx="385" cy="-15" r="52" fill="none" stroke="currentColor" stroke-width=".5" opacity=".16"/>
+              </svg>
+            </div>
+            <div class="page-hero-body">
+              <span class="page-hero-eyebrow">
+                Painel financeiro
+                <span class="page-hero-ai-chip" title="Assistente com Inteligência Artificial">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 5.4L20 9l-4.2 3.6L17 18l-5-3-5 3 1.2-5.4L4 9l5.6-1.6z" fill="currentColor"/></svg>
+                  IA ativa
+                </span>
+              </span>
+              <h2>Olá! Vamos cuidar do seu dinheiro?</h2>
+              <p>Visão do mês com saldo e tendências principais. Para perfil comportamental e previsões, use o <strong>Painel</strong>.</p>
+              <div class="page-hero-actions">
+                <button type="button" class="btn btn-primary" id="hero-chat-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+                  Conversar com a Valor.ia
+                </button>
+                <button type="button" class="btn btn-ghost" data-screen-link="agente">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 5.4L20 9l-4.2 3.6L17 18l-5-3-5 3 1.2-5.4L4 9l5.6-1.6z"/></svg>
+                  Abrir Painel IA
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <div class="metric-row" id="metrics">
+            <article class="metric-card metric-balance">
+              <div class="metric-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 010-4h14v4"/><path d="M3 5v14a2 2 0 002 2h16v-5"/><path d="M18 12a2 2 0 000 4h4v-4h-4z"/></svg>
+              </div>
+              <div class="metric-body">
+                <span class="metric-label">Saldo atual</span>
+                <strong class="metric-value" id="stat-balance">R$ 0,00</strong>
+                <span class="metric-note">Saldo atual: tudo que entrou menos o que já saiu, neste momento.</span>
+              </div>
+            </article>
+            <article class="metric-card metric-income">
+              <div class="metric-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17l10-10"/><path d="M8 7h9v9"/></svg>
+              </div>
+              <div class="metric-body">
+                <span class="metric-label">Entradas do mês</span>
+                <strong class="metric-value" id="stat-income">R$ 0,00</strong>
+                <span class="metric-note">Receitas marcadas apenas no mês em curso na sua base local.</span>
+              </div>
+            </article>
+            <article class="metric-card metric-expense">
+              <div class="metric-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7L7 17"/><path d="M16 17H7V8"/></svg>
+              </div>
+              <div class="metric-body">
+                <span class="metric-label">Saídas do mês</span>
+                <strong class="metric-value" id="stat-expense">R$ 0,00</strong>
+                <span class="metric-note">
+                  <span class="metric-forecast-chip" title="Previsão de gastos até o fim do mês">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/></svg>
+                    Previsão: <strong id="home-forecast">R$ 0,00</strong>
+                  </span>
+                </span>
+              </div>
+            </article>
+          </div>
+
+          <div class="home-grid-compact">
+            <article class="card chart-card">
+              <div class="card-header">
+                <div class="card-header-text">
+                  <h2>Entradas e saídas do mês</h2>
+                  <p class="card-subtitle">Compare o que entrou e o que saiu no mesmo período — um passo para ver se o mês está equilibrado.</p>
+                </div>
+                <span class="card-tag card-tag-blue">Resumo</span>
+              </div>
+              <div id="home-chart" class="bar-chart"></div>
+              <p class="chart-note" id="home-chart-note">Adicione receitas ou despesas pelo chat para preencher o gráfico.</p>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div class="card-header-text">
+                  <h2>Top categorias do mês</h2>
+                  <p class="card-subtitle">Onde seu dinheiro foi, com nº de lançamentos, ticket médio e variação vs mês anterior.</p>
+                </div>
+                <span class="card-tag card-tag-amber" id="home-top-cats-count">0</span>
+              </div>
+              <div class="home-top-cats" id="home-top-cats">
+                <p class="empty-msg">Registre gastos para ver onde o dinheiro está indo.</p>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div class="card-header-text">
+                  <h2>Atividade recente</h2>
+                  <p class="card-subtitle">Últimas respostas da assistente e movimentações que entraram no histórico.</p>
+                </div>
+                <span class="card-tag card-tag-green">Ao vivo</span>
+              </div>
+              <div class="activity-list activity-list-compact" id="home-activity">
+                <p class="empty-msg">Sem atividade ainda. Use o chat para registrar algo.</p>
+              </div>
+            </article>
+
+            <article class="card quick-card">
+              <div class="card-header">
+                <div class="card-header-text">
+                  <h2>Ações rápidas</h2>
+                  <p class="card-subtitle">Um toque já envia o comando certo ao chat — prático quando você está com pressa.</p>
+                </div>
+                <span class="card-tag card-tag-amber">Atalhos</span>
+              </div>
+              <div class="quick-actions">
+                <button type="button" class="quick-btn quick-blue" data-cmd="qual meu saldo">
+                  <span class="quick-btn-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 010-4h14v4"/><path d="M3 5v14a2 2 0 002 2h16v-5"/></svg>
+                  </span>
+                  <span class="quick-btn-text">
+                    <strong>Ver saldo</strong>
+                    <small>Quanto sobrou hoje</small>
+                  </span>
+                </button>
+                <button type="button" class="quick-btn quick-amber" data-cmd="quanto gastei este mês">
+                  <span class="quick-btn-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+                  </span>
+                  <span class="quick-btn-text">
+                    <strong>Total do mês</strong>
+                    <small>Quanto você já gastou</small>
+                  </span>
+                </button>
+                <button type="button" class="quick-btn quick-green" data-open-goal>
+                  <span class="quick-btn-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+                  </span>
+                  <span class="quick-btn-text">
+                    <strong>Nova meta</strong>
+                    <small>Começar um objetivo</small>
+                  </span>
+                </button>
+                <button type="button" class="quick-btn quick-purple" data-cmd="me dê uma dica financeira">
+                  <span class="quick-btn-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 00-4 12.7c.8.6 1.4 1.4 1.7 2.3h4.6c.3-.9.9-1.7 1.7-2.3A7 7 0 0012 2z"/><path d="M10 21h4"/></svg>
+                  </span>
+                  <span class="quick-btn-text">
+                    <strong>Pedir dica</strong>
+                    <small>Sugestão personalizada</small>
+                  </span>
+                </button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="agente">
+          <!-- ====== HERO ====== -->
+          <article class="agent-hero">
+            <div class="agent-hero-decor" aria-hidden="true">
+              <svg viewBox="0 0 400 200" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="agentLine" x1="0" x2="1">
+                    <stop offset="0" stop-color="currentColor" stop-opacity="0"/>
+                    <stop offset=".5" stop-color="currentColor" stop-opacity=".6"/>
+                    <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <path d="M0 140 C 80 80, 140 160, 220 100 S 360 60, 400 110" fill="none" stroke="url(#agentLine)" stroke-width="1.4"/>
+                <path d="M0 60 C 100 120, 180 40, 260 90 S 360 150, 400 70" fill="none" stroke="url(#agentLine)" stroke-width="1"/>
+                <circle cx="40" cy="120" r="2.5" fill="currentColor" opacity=".7"/>
+                <circle cx="160" cy="70" r="2" fill="currentColor" opacity=".5"/>
+                <circle cx="280" cy="140" r="3" fill="currentColor" opacity=".8"/>
+                <circle cx="350" cy="40" r="2" fill="currentColor" opacity=".6"/>
+              </svg>
+            </div>
+            <div class="agent-hero-body">
+              <div class="agent-hero-head">
+                <div class="agent-hero-orb" id="agent-orb" aria-hidden="true">
+                  <span class="agent-orb-ring"></span>
+                  <span class="agent-orb-ring agent-orb-ring-2"></span>
+                  <svg viewBox="0 0 24 24"><path d="M12 2l2.4 5.4L20 9l-4.2 3.6L17 18l-5-3-5 3 1.2-5.4L4 9l5.6-1.6z" fill="currentColor"/></svg>
+                </div>
+                <div class="agent-hero-titles">
+                  <span class="agent-hero-eyebrow">
+                    <span class="agent-live-dot"></span>
+                    Centro de comando da Inteligência Artificial
+                  </span>
+                  <h2>Como a Valor.ia está te enxergando</h2>
+                  <p>Cada comando no chat alimenta este painel em tempo real. Aqui você vê o perfil que a IA traçou, a previsão para o mês, os sinais que ela monitora, e por que recomenda cada próxima ação.</p>
+                  <div class="agent-hero-tags">
+                    <span class="agent-hero-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/><path d="M12 7v5l3 3"/></svg>Atualização contínua</span>
+                    <span class="agent-hero-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2 5 5 .5-4 3.5 1.5 5L12 13l-4.5 3 1.5-5L5 7.5 10 7z"/></svg>5 personas + 8 sinais</span>
+                    <span class="agent-hero-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>Ensemble de previsão</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="agent-hero-stats">
+                <div class="agent-hero-stat agent-hero-stat-persona">
+                  <span>Perfil detectado</span>
+                  <strong id="agent-persona">—</strong>
+                  <small id="agent-persona-conf">conf. —</small>
+                  <p class="agent-persona-summary" id="agent-persona-summary">Mande um comando ou registre um lançamento para a IA traçar seu perfil.</p>
+                  <ul class="agent-persona-reasons" id="agent-persona-reasons"></ul>
+                </div>
+                <div class="agent-hero-stat">
+                  <span>Score financeiro</span>
+                  <strong id="agent-score-hero">—</strong>
+                  <small>de 0 a 100</small>
+                </div>
+                <div class="agent-hero-stat">
+                  <span>Última análise</span>
+                  <strong id="agent-last">Aguardando</strong>
+                  <small id="agent-last-time">—</small>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- ====== KPI STRIP ====== -->
+          <div class="agent-kpis" id="agent-kpis">
+            <div class="agent-kpi">
+              <span class="agent-kpi-icon agent-kpi-icon-blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+              </span>
+              <div class="agent-kpi-body">
+                <small>Previsão do mês</small>
+                <strong id="agent-kpi-forecast">R$ 0,00</strong>
+                <em id="agent-kpi-forecast-meta">aguardando</em>
+              </div>
+            </div>
+            <div class="agent-kpi">
+              <span class="agent-kpi-icon agent-kpi-icon-accent">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+              </span>
+              <div class="agent-kpi-body">
+                <small>Já gasto neste mês</small>
+                <strong id="agent-kpi-spent">R$ 0,00</strong>
+                <em id="agent-kpi-spent-meta">0% do previsto</em>
+              </div>
+            </div>
+            <div class="agent-kpi">
+              <span class="agent-kpi-icon agent-kpi-icon-amber">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+              </span>
+              <div class="agent-kpi-body">
+                <small>Alertas ativos</small>
+                <strong id="agent-kpi-alerts">0</strong>
+                <em id="agent-kpi-alerts-meta">tudo tranquilo</em>
+              </div>
+            </div>
+            <div class="agent-kpi">
+              <span class="agent-kpi-icon agent-kpi-icon-purple">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 00-4 12.7c.8.6 1.4 1.4 1.7 2.3h4.6c.3-.9.9-1.7 1.7-2.3A7 7 0 0012 2z"/><path d="M10 21h4"/></svg>
+              </span>
+              <div class="agent-kpi-body">
+                <small>Dicas personalizadas</small>
+                <strong id="agent-kpi-tips">0</strong>
+                <em>prontas para você</em>
+              </div>
+            </div>
+            <div class="agent-kpi">
+              <span class="agent-kpi-icon agent-kpi-icon-green">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c2 0 4-2 4-2s2 6 4 6 2-8 4-8 2 4 4 4 4-2 4-2"/></svg>
+              </span>
+              <div class="agent-kpi-body">
+                <small>Confiança da previsão</small>
+                <strong id="agent-kpi-conf">—</strong>
+                <em>quanto + dados, + precisa</em>
+              </div>
+            </div>
+            <div class="agent-kpi">
+              <span class="agent-kpi-icon agent-kpi-icon-pink">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+              </span>
+              <div class="agent-kpi-body">
+                <small>Metas ativas</small>
+                <strong id="agent-kpi-goals">0</strong>
+                <em id="agent-kpi-goals-meta">defina objetivos</em>
+              </div>
+            </div>
+          </div>
+
+          <!-- ====== § 01 — DIAGNÓSTICO ====== -->
+          <section class="agent-section">
+            <header class="agent-section-head">
+              <div class="agent-section-titles">
+                <span class="agent-section-eyebrow">
+                  <em>01</em>
+                  <span class="agent-section-dot"></span>
+                  Diagnóstico comportamental
+                </span>
+                <h3>Quem você é financeiramente</h3>
+                <p>Combinamos taxa de poupança, volatilidade, aderência ao orçamento e mais 5 sinais para classificar seu perfil entre 5 personas, com confiança baseada em quão próximas elas estão.</p>
+              </div>
+              <div class="agent-section-meta">
+                <span class="agent-meta-pill"><span class="agent-live-dot"></span>Modelo ativo</span>
+                <span class="agent-meta-stat"><em id="agent-meta-signals">8</em>sinais monitorados</span>
+              </div>
+            </header>
+            <div class="agent-section-body agent-diag-stack">
+              <article class="card agent-card agent-card-profile-detail">
+                <div class="card-header">
+                  <div class="card-header-text">
+                    <h3>Sua persona em detalhe</h3>
+                    <p class="card-subtitle">Texto corrido sobre o seu arquétipo + confiança e alternativas empatadas.</p>
+                  </div>
+                  <span class="agent-chip">k-means + regras</span>
+                </div>
+                <div class="agent-persona-detail" id="agent-persona-detail">
+                  <div class="agent-persona-detail-top">
+                    <div class="agent-persona-detail-id">
+                      <span class="agent-persona-detail-badge" id="agent-persona-detail-badge">—</span>
+                      <div>
+                        <strong id="agent-persona-detail-name">Aguardando dados</strong>
+                        <small id="agent-persona-detail-conf">confiança —</small>
+                      </div>
+                    </div>
+                    <p class="agent-persona-detail-summary" id="agent-persona-detail-summary">Cadastre alguns lançamentos no chat para a IA gerar o seu perfil.</p>
+                  </div>
+                  <div class="agent-persona-detail-cols">
+                    <div class="agent-persona-detail-section">
+                      <span class="agent-persona-detail-eyebrow">Por que esse perfil</span>
+                      <ul class="agent-persona-detail-reasons" id="agent-persona-detail-reasons">
+                        <li class="empty-msg-inline">Razões aparecem quando houver dados suficientes.</li>
+                      </ul>
+                    </div>
+                    <div class="agent-persona-detail-section">
+                      <span class="agent-persona-detail-eyebrow">Outros perfis possíveis</span>
+                      <div class="agent-persona-bench" id="agent-persona-bench"></div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <article class="card agent-card agent-card-signals">
+                <div class="card-header">
+                  <div class="card-header-text">
+                    <h3>Sinais comportamentais</h3>
+                    <p class="card-subtitle">Indicadores numéricos vindos direto das suas últimas rotinas mensais.</p>
+                  </div>
+                  <span class="agent-chip agent-chip-purple">extraídos do histórico</span>
+                </div>
+                <p class="agent-card-intro">Esses valores alimentam persona, alertas e ranking de próximos passos.</p>
+                <div class="agent-signals" id="agent-signals"></div>
+              </article>
+            </div>
+          </section>
+
+          <!-- ====== § 02 — PREVISÃO & PLANEJAMENTO ====== -->
+          <section class="agent-section">
+            <header class="agent-section-head">
+              <div class="agent-section-titles">
+                <span class="agent-section-eyebrow">
+                  <em>02</em>
+                  <span class="agent-section-dot"></span>
+                  Previsão & planejamento
+                </span>
+                <h3>O que a IA enxerga no curto prazo</h3>
+                <p>Um ensemble de 4 modelos (média diária, EWMA, tendência e sazonalidade) projeta o quanto você deve gastar. O score combina runway de caixa, sobra planejada e aderência ao orçamento.</p>
+              </div>
+              <div class="agent-section-meta">
+                <span class="agent-meta-pill agent-meta-pill-blue"><span class="agent-live-dot"></span>Ensemble</span>
+                <span class="agent-meta-stat"><em id="agent-meta-coverage">—</em>de dados</span>
+              </div>
+            </header>
+            <div class="agent-section-body agent-forecast-stack">
+              <article class="card agent-card agent-card-forecast">
+                <div class="card-header">
+                  <div class="card-header-text">
+                    <h3>Previsão de gastos do mês</h3>
+                    <p class="card-subtitle">Ensemble ponderado + ritmo atual: veja onde o valor total pode fechar e quanto já “queimou” do previsto.</p>
+                  </div>
+                  <span class="agent-chip agent-chip-blue">Ensemble</span>
+                </div>
+
+                <div class="agent-forecast-top">
+                  <div class="agent-forecast-main">
+                    <strong id="agent-forecast-value">R$ 0,00</strong>
+                    <span class="agent-forecast-method" id="agent-forecast-method">aguardando dados</span>
+                  </div>
+                  <div class="agent-forecast-conf-box">
+                    <div class="agent-conf-bar">
+                      <div class="agent-conf-fill" id="agent-forecast-conf"></div>
+                    </div>
+                    <p class="agent-card-note">Confiança da IA: <strong id="agent-forecast-conf-text">—</strong></p>
+                  </div>
+                </div>
+
+                <div class="agent-forecast-row">
+                  <div class="agent-forecast-progress" id="agent-forecast-progress">
+                    <div class="agent-forecast-progress-head">
+                      <span>Consumo do previsto</span>
+                      <strong id="agent-forecast-progress-pct">0%</strong>
+                    </div>
+                    <div class="agent-forecast-progress-bar">
+                      <span id="agent-forecast-progress-fill" style="width:0%"></span>
+                    </div>
+                    <div class="agent-forecast-progress-meta">
+                      <span>Já gasto <strong id="agent-forecast-spent">R$ 0,00</strong></span>
+                      <span>Restante <strong id="agent-forecast-remaining">R$ 0,00</strong></span>
+                    </div>
+                  </div>
+
+                  <div class="agent-forecast-stats" id="agent-forecast-stats">
+                    <div class="agent-forecast-stat">
+                      <span>Ritmo diário</span>
+                      <strong id="agent-forecast-pace">R$ 0,00</strong>
+                      <small>média projetada por dia</small>
+                    </div>
+                    <div class="agent-forecast-stat">
+                      <span>Saldo previsto</span>
+                      <strong id="agent-forecast-balance">R$ 0,00</strong>
+                      <small id="agent-forecast-balance-note">no fim do horizonte</small>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="agent-forecast-block">
+                  <div class="agent-forecast-block-head">
+                    <span>Como a previsão é construída</span>
+                    <em id="agent-forecast-coverage">—</em>
+                  </div>
+                  <ul class="agent-forecast-components" id="agent-forecast-components"></ul>
+                </div>
+              </article>
+
+              <div class="agent-forecast-secondary">
+                <article class="card agent-card agent-card-score">
+                  <div class="card-header">
+                    <div class="card-header-text">
+                      <h3>Score financeiro</h3>
+                      <p class="card-subtitle">Resumo 0–100 que mistura sobra, aderência ao plano e pressão de gastos.</p>
+                    </div>
+                    <span class="agent-chip">heurístico</span>
+                  </div>
+                  <div class="agent-score-body">
+                    <div class="agent-gauge">
+                      <svg viewBox="0 0 140 90">
+                        <defs>
+                          <linearGradient id="gaugeGrad" x1="0" x2="1">
+                            <stop offset="0" stop-color="var(--red)"/>
+                            <stop offset=".5" stop-color="var(--amber)"/>
+                            <stop offset="1" stop-color="var(--accent)"/>
+                          </linearGradient>
+                        </defs>
+                        <path d="M15 75 A55 55 0 0 1 125 75" fill="none" stroke="var(--border-light)" stroke-width="10" stroke-linecap="round"/>
+                        <path d="M15 75 A55 55 0 0 1 125 75" fill="none" stroke="url(#gaugeGrad)" stroke-width="10" stroke-linecap="round" pathLength="100" id="agent-gauge-fg" stroke-dasharray="0 100"/>
+                      </svg>
+                      <div class="gauge-value" id="agent-gauge-value">—</div>
+                    </div>
+                    <div class="agent-score-side">
+                      <p class="agent-card-note" id="agent-score-note">Cadastre receitas e despesas para ver seu score.</p>
+                      <ul class="agent-score-legend">
+                        <li><span class="agent-score-pip agent-score-pip-bad"></span>0 – 44 · atenção</li>
+                        <li><span class="agent-score-pip agent-score-pip-warn"></span>45 – 69 · intermediário</li>
+                        <li><span class="agent-score-pip agent-score-pip-good"></span>70 – 100 · saudável</li>
+                      </ul>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="card agent-card agent-card-insights">
+                  <div class="card-header">
+                    <div class="card-header-text">
+                      <h3>Próximos passos sugeridos</h3>
+                      <p class="card-subtitle">Lista priorizada com base no que o painel considera mais impactante agora.</p>
+                    </div>
+                    <span class="agent-chip">planejamento</span>
+                  </div>
+                  <ul class="agent-insights" id="agent-insights">
+                    <li class="empty-msg-inline">Os insights aparecem conforme você registra suas finanças.</li>
+                  </ul>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <!-- ====== § 03 — RECOMENDAÇÕES ====== -->
+          <section class="agent-section">
+            <header class="agent-section-head">
+              <div class="agent-section-titles">
+                <span class="agent-section-eyebrow">
+                  <em>03</em>
+                  <span class="agent-section-dot"></span>
+                  Recomendações da IA
+                </span>
+                <h3>O que fazer agora</h3>
+                <p>Alertas inteligentes priorizam o que precisa de atenção imediata. As dicas combinam priorização por impacto, regras específicas da persona e similaridade textual com seu contexto atual.</p>
+              </div>
+              <div class="agent-section-meta">
+                <span class="agent-meta-pill agent-meta-pill-amber"><span class="agent-live-dot"></span>Triagem ativa</span>
+                <span class="agent-meta-stat"><em id="agent-meta-tips-lib">42</em>dicas na biblioteca</span>
+              </div>
+            </header>
+            <div class="agent-section-body agent-reco-grid">
+              <article class="card agent-card agent-card-alerts">
+                <div class="card-header">
+                  <div class="card-header-text">
+                    <h3>Alertas inteligentes</h3>
+                    <p class="card-subtitle">Situações que merecem ação imediata — orçamentos estourados, picos incomuns ou riscos combinados.</p>
+                  </div>
+                  <span class="agent-chip agent-chip-amber" id="agent-alerts-count">0</span>
+                </div>
+                <div class="agent-alerts" id="agent-alerts">
+                  <p class="empty-msg">Tudo tranquilo. Sem alertas no momento.</p>
+                </div>
+              </article>
+
+              <article class="card agent-card agent-card-tips">
+                <div class="card-header">
+                  <div class="card-header-text">
+                    <h3>Dicas personalizadas</h3>
+                    <p class="card-subtitle">Selecionadas por relevância estatística e por quão bem conversam com a sua persona.</p>
+                  </div>
+                  <span class="agent-chip agent-chip-green">TF-IDF + regras</span>
+                </div>
+                <div class="agent-tips" id="agent-tips">
+                  <p class="empty-msg">Use o chat para receber dicas adaptadas ao seu momento.</p>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- ====== § 04 — ATIVIDADE & TRANSPARÊNCIA ====== -->
+          <section class="agent-section">
+            <header class="agent-section-head">
+              <div class="agent-section-titles">
+                <span class="agent-section-eyebrow">
+                  <em>04</em>
+                  <span class="agent-section-dot"></span>
+                  Atividade do painel
+                </span>
+                <h3>O que a IA acabou de interpretar</h3>
+                <p>Transparência total: veja a última frase que você disse, a intenção classificada, as entidades extraídas e a resposta gerada. Quanto maior a confiança, menor o risco de pedir confirmação.</p>
+              </div>
+              <div class="agent-section-meta">
+                <span class="agent-meta-pill agent-meta-pill-purple"><span class="agent-live-dot"></span>NLU + Slots</span>
+              </div>
+            </header>
+            <div class="agent-section-body agent-activity-grid">
+              <article class="card agent-card agent-card-last">
+                <div class="card-header">
+                  <div class="card-header-text">
+                    <h3>Última interação</h3>
+                    <p class="card-subtitle">Transparência: exatamente o que a IA entendeu do seu comando mais recente.</p>
+                  </div>
+                  <span class="agent-chip">intenção + slots</span>
+                </div>
+                <div class="agent-last-box" id="agent-last-box">
+                  <p class="empty-msg">Mande um comando no chat para ver como a IA interpretou.</p>
+                </div>
+              </article>
+
+              <article class="card agent-card agent-card-models">
+                <div class="card-header">
+                  <div class="card-header-text">
+                    <h3>Pipeline da inteligência</h3>
+                    <p class="card-subtitle">Fluxo texto → modelo estatístico → perfil recomendável e dicas ordenadas.</p>
+                  </div>
+                  <span class="agent-chip agent-chip-purple">3 camadas</span>
+                </div>
+                <ol class="agent-pipeline">
+                  <li class="agent-pipeline-step">
+                    <span class="agent-pipeline-num">1</span>
+                    <div>
+                      <strong>NLU (Naive Bayes + regras)</strong>
+                      <p>Classifica o comando em uma das ~20 intenções e extrai slots (valor, categoria, meta…). Vocabulário com bigramas em PT-BR.</p>
+                    </div>
+                  </li>
+                  <li class="agent-pipeline-step">
+                    <span class="agent-pipeline-num">2</span>
+                    <div>
+                      <strong>Previsão (ensemble 4-em-1)</strong>
+                      <p>Combina média diária, EWMA, tendência linear e sazonalidade semanal — pesos definidos por cobertura de histórico.</p>
+                    </div>
+                  </li>
+                  <li class="agent-pipeline-step">
+                    <span class="agent-pipeline-num">3</span>
+                    <div>
+                      <strong>Perfil + recomendação</strong>
+                      <p>Distância ponderada para 5 personas, softmax para confiança, regras de desempate, e ranking de dicas por impacto + persona.</p>
+                    </div>
+                  </li>
+                </ol>
+              </article>
+            </div>
+          </section>
+
+          <!-- ====== § 05 — TECH DEEP DIVE ====== -->
+          <section class="agent-section agent-section-tech">
+            <header class="agent-section-head">
+              <div class="agent-section-titles">
+                <span class="agent-section-eyebrow">
+                  <em>05</em>
+                  <span class="agent-section-dot"></span>
+                  Por dentro da Valor.ia
+                </span>
+                <h3>Como a inteligência funciona</h3>
+                <p>Tudo roda localmente, sem enviar seus dados para serviços externos. Modelos leves, regras explícitas e transparência total — você sempre pode ver o porquê de cada decisão.</p>
+              </div>
+            </header>
+            <div class="agent-section-body agent-tech-grid">
+              <article class="agent-tech-card">
+                <span class="agent-tech-icon agent-tech-icon-blue">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+                </span>
+                <h4>NLU multilíngue PT-BR</h4>
+                <p>Classifica seus comandos em tempo real combinando Naive Bayes (com n-gramas) e regras determinísticas. Reconhece valores escritos por extenso, gírias e variações comuns de STT.</p>
+                <ul class="agent-tech-bullets">
+                  <li>20+ intenções suportadas</li>
+                  <li>Normalização de números PT-BR</li>
+                  <li>Confirmação automática em baixa confiança</li>
+                </ul>
+              </article>
+              <article class="agent-tech-card">
+                <span class="agent-tech-icon agent-tech-icon-accent">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+                </span>
+                <h4>Previsão ensemble</h4>
+                <p>Combina 4 modelos estatísticos e ajusta pesos dinamicamente conforme a quantidade de dados disponíveis. Quanto mais semanas registradas, maior a confiança.</p>
+                <ul class="agent-tech-bullets">
+                  <li>Média diária + EWMA + tendência + sazonalidade</li>
+                  <li>Pesos auto-ajustáveis por cobertura</li>
+                  <li>Confiança calibrada de 30% a 95%</li>
+                </ul>
+              </article>
+              <article class="agent-tech-card">
+                <span class="agent-tech-icon agent-tech-icon-purple">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.2 4.2l2.8 2.8M17 17l2.8 2.8M1 12h4M19 12h4M4.2 19.8l2.8-2.8M17 7l2.8-2.8"/></svg>
+                </span>
+                <h4>Perfil + dicas adaptativas</h4>
+                <p>Distância ponderada em 7 dimensões mapeia você para uma das 5 personas. As recomendações são re-rankeadas por impacto, persona e contexto semântico.</p>
+                <ul class="agent-tech-bullets">
+                  <li>5 personas + desempates por regra</li>
+                  <li>42 dicas com triggers/blockers</li>
+                  <li>Razões explicáveis sempre visíveis</li>
+                </ul>
+              </article>
+            </div>
+
+            <div class="agent-section-footer">
+              <div class="agent-foot-shield">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+              </div>
+              <div>
+                <strong>Tudo roda localmente, sem nuvem.</strong>
+                <p>Seu histórico financeiro nunca sai do dispositivo. Os modelos são leves o suficiente para rodar offline em segundos.</p>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <section class="screen" data-screen="metas">
+          <article class="page-hero goals-hero">
+            <div class="page-hero-decor goals-hero-decor" aria-hidden="true">
+              <svg viewBox="0 0 400 200" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="goalsHeroLine" x1="0" x2="1">
+                    <stop offset="0" stop-color="currentColor" stop-opacity="0"/>
+                    <stop offset=".5" stop-color="currentColor" stop-opacity=".55"/>
+                    <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <path d="M0 70 C 90 130, 170 50, 250 100 S 360 160, 400 80" fill="none" stroke="url(#goalsHeroLine)" stroke-width="1.4"/>
+                <path d="M0 150 C 80 90, 160 170, 240 120 S 340 60, 400 130" fill="none" stroke="url(#goalsHeroLine)" stroke-width="1"/>
+                <path d="M0 30 C 70 80, 165 25, 265 65 S 362 115, 400 45" fill="none" stroke="url(#goalsHeroLine)" stroke-width=".7" opacity=".6"/>
+                <circle cx="50" cy="100" r="2.5" fill="currentColor" opacity=".7"/>
+                <circle cx="180" cy="55" r="2" fill="currentColor" opacity=".5"/>
+                <circle cx="300" cy="120" r="3" fill="currentColor" opacity=".8"/>
+                <circle cx="360" cy="70" r="2" fill="currentColor" opacity=".6"/>
+                <circle cx="385" cy="-15" r="80" fill="none" stroke="currentColor" stroke-width=".8" opacity=".22"/>
+                <circle cx="385" cy="-15" r="52" fill="none" stroke="currentColor" stroke-width=".5" opacity=".16"/>
+              </svg>
+            </div>
+            <div class="page-hero-body">
+              <span class="page-hero-eyebrow page-hero-eyebrow-blue">Seus objetivos</span>
+              <h2>Metas em andamento</h2>
+              <p>Use metas para transformar objetivos vagos (“quero viajar”) em números e prazo. Você registra cada aporte e acompanha o anel até 100%.</p>
+              <div class="page-hero-actions">
+                <button type="button" class="btn btn-primary" data-open-goal>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                  Nova meta
+                </button>
+              </div>
+            </div>
+            <div class="goals-hero-stats" id="goals-hero-stats" hidden>
+              <div class="goals-hero-stat">
+                <strong id="goals-count">0</strong>
+                <span>Metas ativas</span>
+              </div>
+              <div class="goals-hero-stat">
+                <strong id="goals-saved">R$ 0</strong>
+                <span>Já guardado</span>
+              </div>
+              <div class="goals-hero-stat">
+                <strong id="goals-avg">0%</strong>
+                <span>Progresso médio</span>
+              </div>
+            </div>
+          </article>
+
+          <div class="goals-grid" id="goals-list">
+            <p class="empty-msg">Crie sua primeira meta para começar a acompanhar.</p>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="aprender">
+          <article class="page-hero">
+            <div class="page-hero-decor" aria-hidden="true">
+              <svg viewBox="0 0 400 200" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="eduHeroLine" x1="0" x2="1">
+                    <stop offset="0" stop-color="currentColor" stop-opacity="0"/>
+                    <stop offset=".5" stop-color="currentColor" stop-opacity=".6"/>
+                    <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <path d="M0 100 C 90 40, 160 160, 240 90 S 350 30, 400 80" fill="none" stroke="url(#eduHeroLine)" stroke-width="1.4"/>
+                <path d="M0 45 C 110 110, 190 30, 270 80 S 370 140, 400 60" fill="none" stroke="url(#eduHeroLine)" stroke-width="1"/>
+                <path d="M0 165 C 60 125, 155 170, 250 135 S 355 95, 400 145" fill="none" stroke="url(#eduHeroLine)" stroke-width=".7" opacity=".6"/>
+                <circle cx="45" cy="80" r="2.5" fill="currentColor" opacity=".7"/>
+                <circle cx="175" cy="50" r="2" fill="currentColor" opacity=".5"/>
+                <circle cx="290" cy="110" r="3" fill="currentColor" opacity=".8"/>
+                <circle cx="355" cy="35" r="2" fill="currentColor" opacity=".6"/>
+                <circle cx="385" cy="-15" r="80" fill="none" stroke="currentColor" stroke-width=".8" opacity=".22"/>
+                <circle cx="385" cy="-15" r="52" fill="none" stroke="currentColor" stroke-width=".5" opacity=".16"/>
+              </svg>
+            </div>
+            <div class="page-hero-body">
+              <span class="page-hero-eyebrow">Trilha de aprendizado</span>
+              <h2>Educação financeira aplicável</h2>
+              <p>Ideias rápidas, frameworks clássicos e exemplos numéricos. Leia uma seção por vez e experimente algo novo no mesmo dia — assim o conteúdo vira hábito, não apenas leitura.</p>
+              <div class="edu-hero-stats">
+                <div class="edu-stat">
+                  <strong>78,8%</strong>
+                  <span>dos brasileiros estão endividados hoje</span>
+                </div>
+                <div class="edu-stat">
+                  <strong>R$ 50</strong>
+                  <span>já bastam para começar a guardar</span>
+                </div>
+                <div class="edu-stat">
+                  <strong>3 a 6×</strong>
+                  <span>seus gastos mensais é a reserva ideal</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <div class="edu-layout">
+
+            <!-- Pilares -->
+            <article class="card edu-section-card">
+              <div class="edu-section-head">
+                <span class="edu-section-num">01</span>
+                <div>
+                  <h3>Os 4 pilares da saúde financeira</h3>
+                  <p class="edu-section-sub">Toda estratégia, por mais sofisticada, parte daqui.</p>
+                </div>
+              </div>
+              <div class="edu-pillars">
+                <div class="edu-pillar edu-pillar-blue">
+                  <div class="edu-pillar-icon">
+                    <svg viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+                  </div>
+                  <strong>Conhecer</strong>
+                  <p>Saber exatamente quanto entra e quanto sai. Sem isso, qualquer plano é palpite.</p>
+                </div>
+                <div class="edu-pillar edu-pillar-amber">
+                  <div class="edu-pillar-icon">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                  </div>
+                  <strong>Controlar</strong>
+                  <p>Definir limites por categoria e respeitá-los. Disciplina vale mais que renda alta.</p>
+                </div>
+                <div class="edu-pillar edu-pillar-green">
+                  <div class="edu-pillar-icon">
+                    <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                  </div>
+                  <strong>Proteger</strong>
+                  <p>Reserva de emergência primeiro. Antes de pensar em crescer, é preciso não cair.</p>
+                </div>
+                <div class="edu-pillar edu-pillar-purple">
+                  <div class="edu-pillar-icon">
+                    <svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+                  </div>
+                  <strong>Crescer</strong>
+                  <p>Investir o que sobra para multiplicar com o tempo. Aqui entram os juros compostos.</p>
+                </div>
+              </div>
+            </article>
+
+            <!-- Dicas personalizadas -->
+            <article class="card edu-tips-card">
+              <div class="card-header">
+                <div class="card-header-text">
+                  <h3>
+                  <svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 00-4 12.7c.8.6 1.4 1.4 1.7 2.3h4.6c.3-.9.9-1.7 1.7-2.3A7 7 0 0012 2z"/><path d="M10 21h4"/></svg>
+                  Dicas para você
+                </h3>
+                  <p class="card-subtitle">Ranking automático combinando suas categorias, saldo projetado e perfil detectado no painel.</p>
+                </div>
+                <span class="edu-badge">Baseado nos seus dados</span>
+              </div>
+              <div class="tips-list" id="tips-list">
+                <div class="tip-card">
+                  <strong>Carregando…</strong>
+                  <p>Registre uma entrada ou saída para começar a receber dicas personalizadas.</p>
+                </div>
+              </div>
+            </article>
+
+            <!-- Regra 50/30/20 -->
+            <article class="card edu-section-card">
+              <div class="edu-section-head">
+                <span class="edu-section-num">02</span>
+                <div>
+                  <h3>A regra dos 50/30/20</h3>
+                  <p class="edu-section-sub">A forma mais simples de dividir o que você ganha, e funciona para qualquer renda.</p>
+                </div>
+              </div>
+
+              <div class="edu-rule-visual">
+                <div class="edu-rule-track">
+                  <div class="edu-rule-seg edu-fill-blue"  style="flex:50">50%</div>
+                  <div class="edu-rule-seg edu-fill-amber" style="flex:30">30%</div>
+                  <div class="edu-rule-seg edu-fill-green" style="flex:20">20%</div>
+                </div>
+                <div class="edu-rule-legend">
+                  <div class="edu-leg"><span class="edu-leg-dot edu-dot-blue"></span><strong>Necessidades</strong><small>aluguel, contas, mercado</small></div>
+                  <div class="edu-leg"><span class="edu-leg-dot edu-dot-amber"></span><strong>Desejos</strong><small>lazer, streaming, restaurante</small></div>
+                  <div class="edu-leg"><span class="edu-leg-dot edu-dot-green"></span><strong>Futuro</strong><small>reserva, investir, dívidas</small></div>
+                </div>
+              </div>
+
+              <div class="edu-rule-examples">
+                <div class="edu-rule-example">
+                  <span class="edu-rule-salary">R$ 1.500</span>
+                  <div class="edu-rule-split">
+                    <span><b>R$ 750</b><br><small>necessidades</small></span>
+                    <span><b>R$ 450</b><br><small>desejos</small></span>
+                    <span><b>R$ 300</b><br><small>guardar</small></span>
+                  </div>
+                </div>
+                <div class="edu-rule-example">
+                  <span class="edu-rule-salary">R$ 3.000</span>
+                  <div class="edu-rule-split">
+                    <span><b>R$ 1.500</b><br><small>necessidades</small></span>
+                    <span><b>R$ 900</b><br><small>desejos</small></span>
+                    <span><b>R$ 600</b><br><small>guardar</small></span>
+                  </div>
+                </div>
+                <div class="edu-rule-example">
+                  <span class="edu-rule-salary">R$ 6.000</span>
+                  <div class="edu-rule-split">
+                    <span><b>R$ 3.000</b><br><small>necessidades</small></span>
+                    <span><b>R$ 1.800</b><br><small>desejos</small></span>
+                    <span><b>R$ 1.200</b><br><small>guardar</small></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="edu-callout edu-callout-info">
+                <strong>Dica:</strong> se hoje você não consegue chegar nessa divisão, comece pela parte do 20%. Mesmo guardando 5%, você já está construindo um hábito.
+              </div>
+            </article>
+
+            <!-- Reserva de emergência -->
+            <article class="card edu-section-card">
+              <div class="edu-section-head">
+                <span class="edu-section-num">03</span>
+                <div>
+                  <h3>Reserva de emergência</h3>
+                  <p class="edu-section-sub">Seu colchão para imprevistos. A primeira meta antes de qualquer outra.</p>
+                </div>
+              </div>
+
+              <div class="edu-reserve-grid">
+                <div class="edu-reserve-stat">
+                  <span class="edu-reserve-label">Renda estável (CLT)</span>
+                  <strong class="edu-reserve-num">3 a 6 meses</strong>
+                  <p>Quem tem salário fixo e estabilidade pode trabalhar com a faixa menor.</p>
+                </div>
+                <div class="edu-reserve-stat">
+                  <span class="edu-reserve-label">Renda variável</span>
+                  <strong class="edu-reserve-num">6 a 9 meses</strong>
+                  <p>Comissionados, vendedores, profissionais com renda oscilante precisam de mais folga.</p>
+                </div>
+                <div class="edu-reserve-stat">
+                  <span class="edu-reserve-label">Autônomo / MEI</span>
+                  <strong class="edu-reserve-num">9 a 12 meses</strong>
+                  <p>Sem garantias trabalhistas, a reserva precisa cobrir períodos mais longos.</p>
+                </div>
+              </div>
+
+              <h4 class="edu-h4">Construa em camadas (sem desistir no meio)</h4>
+              <div class="edu-ladder">
+                <div class="edu-ladder-step">
+                  <span class="edu-ladder-num">①</span>
+                  <strong>R$ 1.000</strong>
+                  <p>Cobre o susto inicial: pneu furado, remédio, conserto pequeno.</p>
+                </div>
+                <div class="edu-ladder-arrow">→</div>
+                <div class="edu-ladder-step">
+                  <span class="edu-ladder-num">②</span>
+                  <strong>1 mês de gastos</strong>
+                  <p>Já tira você do aperto se algo maior acontecer.</p>
+                </div>
+                <div class="edu-ladder-arrow">→</div>
+                <div class="edu-ladder-step">
+                  <span class="edu-ladder-num">③</span>
+                  <strong>3 meses</strong>
+                  <p>Tranquilidade real. Você dorme melhor.</p>
+                </div>
+                <div class="edu-ladder-arrow">→</div>
+                <div class="edu-ladder-step">
+                  <span class="edu-ladder-num">④</span>
+                  <strong>6+ meses</strong>
+                  <p>Liberdade. Pode trocar de emprego, recusar trampo ruim, esperar a oportunidade certa.</p>
+                </div>
+              </div>
+
+              <div class="edu-twocol">
+                <div class="edu-mini-card edu-mini-good">
+                  <strong>✓ O que é emergência</strong>
+                  <ul>
+                    <li>Perda de emprego</li>
+                    <li>Problema de saúde</li>
+                    <li>Conserto urgente de casa ou carro</li>
+                    <li>Apoio à família em crise</li>
+                  </ul>
+                </div>
+                <div class="edu-mini-card edu-mini-bad">
+                  <strong>✗ O que <em>não</em> é emergência</strong>
+                  <ul>
+                    <li>Promoção da Black Friday</li>
+                    <li>Viagem de última hora</li>
+                    <li>Celular novo</li>
+                    <li>Investimento "que parece bom"</li>
+                  </ul>
+                </div>
+              </div>
+            </article>
+
+            <!-- Juros compostos -->
+            <article class="card edu-section-card">
+              <div class="edu-section-head">
+                <span class="edu-section-num">04</span>
+                <div>
+                  <h3>O poder dos juros compostos</h3>
+                  <p class="edu-section-sub">"A oitava maravilha do mundo", segundo Einstein. E vai funcionar a seu favor… ou contra você.</p>
+                </div>
+              </div>
+
+              <div class="edu-twocol">
+                <div class="edu-side-friend">
+                  <span class="edu-side-tag edu-tag-positive">A favor de você</span>
+                  <strong>Quando você investe</strong>
+                  <p>O juro do mês 1 vira parte do capital do mês 2. E assim por diante. Não cresce em linha reta, mas sim em curva.</p>
+                </div>
+                <div class="edu-side-foe">
+                  <span class="edu-side-tag edu-tag-negative">Contra você</span>
+                  <strong>Quando você deve</strong>
+                  <p>O cartão de crédito é o maior exemplo: juros de até 14% <em>ao mês</em> viram dívidas explosivas em pouco tempo.</p>
+                </div>
+              </div>
+
+              <h4 class="edu-h4">Exemplo: R$ 200/mês investidos a 0,8% ao mês</h4>
+              <div class="edu-compound-chart">
+                <div class="edu-comp-row">
+                  <span class="edu-comp-label">5 anos</span>
+                  <div class="edu-comp-bar"><div class="edu-comp-fill" style="width:8%"></div></div>
+                  <span class="edu-comp-val">R$ 14.700</span>
+                </div>
+                <div class="edu-comp-row">
+                  <span class="edu-comp-label">10 anos</span>
+                  <div class="edu-comp-bar"><div class="edu-comp-fill" style="width:18%"></div></div>
+                  <span class="edu-comp-val">R$ 38.500</span>
+                </div>
+                <div class="edu-comp-row">
+                  <span class="edu-comp-label">20 anos</span>
+                  <div class="edu-comp-bar"><div class="edu-comp-fill" style="width:50%"></div></div>
+                  <span class="edu-comp-val">R$ 119.000</span>
+                </div>
+                <div class="edu-comp-row">
+                  <span class="edu-comp-label">30 anos</span>
+                  <div class="edu-comp-bar"><div class="edu-comp-fill" style="width:100%"></div></div>
+                  <span class="edu-comp-val">R$ 286.000</span>
+                </div>
+              </div>
+              <p class="edu-chart-note">Você teria depositado R$ 72.000 ao longo de 30 anos. O resto (R$ 214.000) é puro juro composto trabalhando para você.</p>
+
+              <div class="edu-callout edu-callout-info">
+                <strong>Lição:</strong> tempo vale mais que valor alto. Começar cedo com pouco rende mais que começar tarde com muito.
+              </div>
+            </article>
+
+            <!-- Sair das dívidas -->
+            <article class="card edu-section-card">
+              <div class="edu-section-head">
+                <span class="edu-section-num">05</span>
+                <div>
+                  <h3>Como sair das dívidas</h3>
+                  <p class="edu-section-sub">Existem dois métodos comprovados. Você escolhe o que combina com você.</p>
+                </div>
+              </div>
+
+              <div class="edu-vs">
+                <div class="edu-vs-card">
+                  <div class="edu-vs-head">
+                    <span class="edu-vs-icon edu-icon-blue">
+                      <svg viewBox="0 0 24 24"><path d="M3 12l4-4 4 4 4-4 4 4 2-2"/></svg>
+                    </span>
+                    <div>
+                      <strong>Método Avalanche</strong>
+                      <small>Maior juros primeiro</small>
+                    </div>
+                  </div>
+                  <ol class="edu-vs-steps">
+                    <li>Liste as dívidas pela <strong>taxa de juros</strong>, da mais alta para a mais baixa.</li>
+                    <li>Pague o mínimo em todas, exceto na do topo.</li>
+                    <li>Jogue tudo o que sobrar na de juros mais alto.</li>
+                    <li>Quando quitar, ataque a próxima.</li>
+                  </ol>
+                  <div class="edu-vs-tag edu-tag-positive">+ Você economiza no total</div>
+                  <div class="edu-vs-tag edu-tag-warn">− Demora mais para ver vitórias</div>
+                </div>
+
+                <div class="edu-vs-divider"><span>vs</span></div>
+
+                <div class="edu-vs-card">
+                  <div class="edu-vs-head">
+                    <span class="edu-vs-icon edu-icon-green">
+                      <svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="3"/><circle cx="12" cy="14" r="4"/><circle cx="19" cy="9" r="5"/></svg>
+                    </span>
+                    <div>
+                      <strong>Bola de Neve</strong>
+                      <small>Menor valor primeiro</small>
+                    </div>
+                  </div>
+                  <ol class="edu-vs-steps">
+                    <li>Liste as dívidas pelo <strong>valor</strong>, da menor para a maior.</li>
+                    <li>Pague o mínimo em todas, exceto na menor.</li>
+                    <li>Jogue tudo o que sobrar na menor.</li>
+                    <li>Ao quitar, repete o processo na próxima.</li>
+                  </ol>
+                  <div class="edu-vs-tag edu-tag-positive">+ Vitórias rápidas motivam</div>
+                  <div class="edu-vs-tag edu-tag-warn">− Paga um pouco mais de juros</div>
+                </div>
+              </div>
+
+              <div class="edu-callout edu-callout-amber">
+                <strong>Dica de ouro:</strong> antes de escolher o método, <em>negocie</em>. Bancos, lojas e operadoras costumam aceitar grandes descontos para quitar à vista (às vezes 50% ou mais). Pergunte. Sempre.
+              </div>
+            </article>
+
+            <!-- Investimentos para iniciantes -->
+            <article class="card edu-section-card">
+              <div class="edu-section-head">
+                <span class="edu-section-num">06</span>
+                <div>
+                  <h3>Por onde começar a investir</h3>
+                  <p class="edu-section-sub">Antes da primeira aplicação, três caixinhas precisam estar checadas.</p>
+                </div>
+              </div>
+
+              <div class="edu-checks">
+                <div class="edu-check"><span class="edu-check-mark">✓</span><div><strong>Orçamento sob controle</strong><small>Você sabe o que entra e sai todo mês.</small></div></div>
+                <div class="edu-check"><span class="edu-check-mark">✓</span><div><strong>Dívidas caras quitadas</strong><small>Cartão e cheque especial cobram mais juros do que qualquer investimento rende.</small></div></div>
+                <div class="edu-check"><span class="edu-check-mark">✓</span><div><strong>Reserva de emergência montada</strong><small>Pelo menos 3 meses de gastos guardados em algo seguro.</small></div></div>
+              </div>
+
+              <h4 class="edu-h4">Opções comuns no Brasil (do mais conservador ao mais arrojado)</h4>
+              <div class="edu-invest-table">
+                <div class="edu-invest-row edu-invest-head">
+                  <span>Onde</span><span>Risco</span><span>Liquidez</span><span>Bom para</span>
+                </div>
+                <div class="edu-invest-row">
+                  <span><strong>Tesouro Selic</strong></span>
+                  <span><span class="edu-pill edu-pill-green">Baixíssimo</span></span>
+                  <span>Diária</span>
+                  <span>Reserva de emergência</span>
+                </div>
+                <div class="edu-invest-row">
+                  <span><strong>CDB liquidez diária</strong></span>
+                  <span><span class="edu-pill edu-pill-green">Baixo</span></span>
+                  <span>Diária</span>
+                  <span>Reserva e curto prazo</span>
+                </div>
+                <div class="edu-invest-row">
+                  <span><strong>LCI / LCA</strong></span>
+                  <span><span class="edu-pill edu-pill-green">Baixo</span></span>
+                  <span>90 dias+</span>
+                  <span>Médio prazo (isento de IR)</span>
+                </div>
+                <div class="edu-invest-row">
+                  <span><strong>Tesouro IPCA+</strong></span>
+                  <span><span class="edu-pill edu-pill-amber">Médio</span></span>
+                  <span>Vencimento</span>
+                  <span>Aposentadoria, longo prazo</span>
+                </div>
+                <div class="edu-invest-row">
+                  <span><strong>Fundos imobiliários</strong></span>
+                  <span><span class="edu-pill edu-pill-amber">Médio</span></span>
+                  <span>Diária</span>
+                  <span>Renda mensal</span>
+                </div>
+                <div class="edu-invest-row">
+                  <span><strong>Ações</strong></span>
+                  <span><span class="edu-pill edu-pill-red">Alto</span></span>
+                  <span>Diária</span>
+                  <span>Longo prazo, com estudo</span>
+                </div>
+              </div>
+
+              <div class="edu-callout edu-callout-info">
+                <strong>Importante:</strong> nada aqui é recomendação. É educação. Estude antes de aplicar e, em caso de dúvida, procure um assessor independente.
+              </div>
+            </article>
+
+            <!-- Erros mais comuns -->
+            <article class="card edu-section-card">
+              <div class="edu-section-head">
+                <span class="edu-section-num">07</span>
+                <div>
+                  <h3>Os 7 erros mais comuns (e como evitar)</h3>
+                  <p class="edu-section-sub">A maior parte das dívidas começa com decisões pequenas e repetidas.</p>
+                </div>
+              </div>
+
+              <div class="edu-mistakes">
+                <div class="edu-mistake">
+                  <div class="edu-mistake-icon">⚠</div>
+                  <div>
+                    <strong>Viver no limite do salário</strong>
+                    <p>Se tudo o que entra é gasto até o último real, qualquer imprevisto vira dívida.</p>
+                    <p class="edu-mistake-fix"><strong>Solução:</strong> guarde primeiro, gaste o resto.</p>
+                  </div>
+                </div>
+                <div class="edu-mistake">
+                  <div class="edu-mistake-icon">⚠</div>
+                  <div>
+                    <strong>Usar o cartão como extensão da renda</strong>
+                    <p>Se o limite ajuda a chegar no fim do mês, a próxima fatura será pior.</p>
+                    <p class="edu-mistake-fix"><strong>Solução:</strong> só passe o cartão sabendo que pode pagar a fatura inteira.</p>
+                  </div>
+                </div>
+                <div class="edu-mistake">
+                  <div class="edu-mistake-icon">⚠</div>
+                  <div>
+                    <strong>Parcelar tudo em "X vezes sem juros"</strong>
+                    <p>Acumulam-se parcelas escondidas que comprometem orçamentos futuros.</p>
+                    <p class="edu-mistake-fix"><strong>Solução:</strong> some todas as parcelas antes de aceitar mais uma.</p>
+                  </div>
+                </div>
+                <div class="edu-mistake">
+                  <div class="edu-mistake-icon">⚠</div>
+                  <div>
+                    <strong>Compras por impulso</strong>
+                    <p>Promoção mexe com o cérebro, não com a sua necessidade.</p>
+                    <p class="edu-mistake-fix"><strong>Solução:</strong> espere 24 horas antes de comprar qualquer coisa não essencial.</p>
+                  </div>
+                </div>
+                <div class="edu-mistake">
+                  <div class="edu-mistake-icon">⚠</div>
+                  <div>
+                    <strong>Não anotar gastos pequenos</strong>
+                    <p>Café, app de transporte, lanche... somam mais do que parece.</p>
+                    <p class="edu-mistake-fix"><strong>Solução:</strong> peça ao Valor.ia para registrar tudo, na hora.</p>
+                  </div>
+                </div>
+                <div class="edu-mistake">
+                  <div class="edu-mistake-icon">⚠</div>
+                  <div>
+                    <strong>Cheque especial e empréstimo fácil</strong>
+                    <p>São os juros mais altos do mercado. Usar uma vez vira ciclo.</p>
+                    <p class="edu-mistake-fix"><strong>Solução:</strong> trate o saldo zero como o limite real.</p>
+                  </div>
+                </div>
+                <div class="edu-mistake">
+                  <div class="edu-mistake-icon">⚠</div>
+                  <div>
+                    <strong>Investir antes de quitar dívida cara</strong>
+                    <p>Nenhum investimento legal rende mais que os juros do cartão.</p>
+                    <p class="edu-mistake-fix"><strong>Solução:</strong> dívida cara primeiro, sempre.</p>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Psicologia financeira -->
+            <article class="card edu-section-card">
+              <div class="edu-section-head">
+                <span class="edu-section-num">08</span>
+                <div>
+                  <h3>Psicologia do dinheiro</h3>
+                  <p class="edu-section-sub">Lições de Morgan Housel, porque dinheiro tem mais a ver com comportamento do que com matemática.</p>
+                </div>
+              </div>
+
+              <div class="edu-lessons">
+                <div class="edu-lesson">
+                  <span class="edu-lesson-num">01</span>
+                  <strong>Riqueza é o que você <em>não</em> gasta</strong>
+                  <p>Quem ganha muito pode ser pobre. Quem ganha pouco pode ser rico. O que define é o quanto sobra, não o quanto entra.</p>
+                </div>
+                <div class="edu-lesson">
+                  <span class="edu-lesson-num">02</span>
+                  <strong>Tempo &gt; retorno</strong>
+                  <p>Warren Buffett ficou bilionário por <em>tempo de mercado</em>, não por retornos mirabolantes. Comece cedo, mesmo com pouco.</p>
+                </div>
+                <div class="edu-lesson">
+                  <span class="edu-lesson-num">03</span>
+                  <strong>Sorte e risco andam juntos</strong>
+                  <p>Não copie o sucesso dos outros achando que é só estratégia. E não se julgue tão duro pelos fracassos, pois parte é circunstância.</p>
+                </div>
+                <div class="edu-lesson">
+                  <span class="edu-lesson-num">04</span>
+                  <strong>Margem de erro é tudo</strong>
+                  <p>Planeje para o cenário ruim. Se der certo, você está em vantagem. Se der errado, você sobrevive.</p>
+                </div>
+                <div class="edu-lesson">
+                  <span class="edu-lesson-num">05</span>
+                  <strong>Dinheiro compra liberdade</strong>
+                  <p>O maior valor do dinheiro não é comprar coisas, mas sim poder dizer "não". Para um chefe ruim, um trabalho ruim, uma situação ruim.</p>
+                </div>
+                <div class="edu-lesson">
+                  <span class="edu-lesson-num">06</span>
+                  <strong>Suficiente é uma escolha</strong>
+                  <p>Saber quando parar de querer mais é a habilidade financeira mais subestimada de todas.</p>
+                </div>
+              </div>
+            </article>
+
+            <!-- 10 hábitos -->
+            <article class="card edu-section-card">
+              <div class="edu-section-head">
+                <span class="edu-section-num">09</span>
+                <div>
+                  <h3>10 hábitos de quem cuida bem do dinheiro</h3>
+                  <p class="edu-section-sub">Pequenas ações repetidas mudam tudo no longo prazo.</p>
+                </div>
+              </div>
+              <div class="edu-habits-grid">
+                <div class="edu-habit"><span class="edu-habit-num">1</span><p>Anota tudo o que gasta no dia.</p></div>
+                <div class="edu-habit"><span class="edu-habit-num">2</span><p>Espera 24h antes de comprar algo por impulso.</p></div>
+                <div class="edu-habit"><span class="edu-habit-num">3</span><p>Guarda primeiro, gasta depois.</p></div>
+                <div class="edu-habit"><span class="edu-habit-num">4</span><p>Revisa os gastos do mês toda semana.</p></div>
+                <div class="edu-habit"><span class="edu-habit-num">5</span><p>Tem pelo menos uma meta financeira ativa.</p></div>
+                <div class="edu-habit"><span class="edu-habit-num">6</span><p>Negocia boletos, juros e contratos quando pode.</p></div>
+                <div class="edu-habit"><span class="edu-habit-num">7</span><p>Cancela assinaturas que não usa mais.</p></div>
+                <div class="edu-habit"><span class="edu-habit-num">8</span><p>Não usa limite do cartão como extensão do salário.</p></div>
+                <div class="edu-habit"><span class="edu-habit-num">9</span><p>Faz uma reserva antes de pensar em investir.</p></div>
+                <div class="edu-habit"><span class="edu-habit-num">10</span><p>Celebra cada meta concluída, porque progresso importa.</p></div>
+              </div>
+            </article>
+
+            <!-- Você sabia -->
+            <article class="card edu-did-you-know">
+              <div class="edu-dyk-icon">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+              </div>
+              <div>
+                <strong>Você sabia?</strong>
+                <p>Cortar um cafezinho de R$ 8 por dia útil e investir o valor a 0,8% ao mês pode virar mais de <strong>R$ 35.000 em 10 anos</strong>, pois não é o café o problema, mas sim entender que pequenas escolhas, repetidas todo dia, ficam gigantes.</p>
+              </div>
+            </article>
+
+            <!-- Quote final -->
+            <article class="card edu-quote">
+              <blockquote class="edu-quote-text">
+                Dinheiro sem propósito gera ansiedade.<br>Dinheiro com propósito gera liberdade.
+              </blockquote>
+              <small>A premissa central de todo este programa</small>
+            </article>
+
+          </div>
+        </section>
+
+        <section class="screen" data-screen="ajuda">
+          <div class="section-intro">
+            <h2>Ajuda &amp; Manual</h2>
+            <p>Use como referência rápida: exemplos falados para copiar na hora da voz e um glossário quando algum termo técnico aparecer nos painéis.</p>
+          </div>
+
+          <div class="help-content">
+
+            <article class="card help-hero">
+              <div class="help-hero-icon">
+                <svg viewBox="0 0 36 36"><path d="M8 24V16l6-6 5 5 8-8" fill="none" stroke="#34d399" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/><path d="M25 7h4v4" fill="none" stroke="#60a5fa" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>
+              </div>
+              <div class="help-hero-text">
+                <h3>Bem-vindo ao Valor.ia</h3>
+                <p>O Valor.ia é um <strong>assistente de finanças pessoais</strong> guiado por voz ou texto em português: você descreve o que aconteceu (“gastei 80 na farmácia”) e ele classifica lançamentos, sugere cortes quando estourar limites e acompanha metas — sem passar dados para banco ou nuvem · tudo fica neste dispositivo (SQLite).</p>
+                <div class="help-hero-tags">
+                  <span class="help-tag help-tag-green">100% local</span>
+                  <span class="help-tag help-tag-blue">Voz e texto</span>
+                  <span class="help-tag help-tag-amber">Modo seguro (sandbox)</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="card help-toc-card">
+              <div class="card-header"><h3>Índice rápido</h3></div>
+              <p class="card-subtitle-tight">Toque ou clique nos itens — cada um leva a uma seção explicativa desta página de ajuda.</p>
+              <div class="help-toc">
+                <a href="#help-quickstart" class="help-toc-link"><span class="help-toc-num">1</span><div><strong>Começando em 3 passos</strong><small>Tudo o que você faz no primeiro minuto</small></div></a>
+                <a href="#help-tour" class="help-toc-link"><span class="help-toc-num">2</span><div><strong>Conhecendo as abas</strong><small>O que cada tela faz</small></div></a>
+                <a href="#help-chat" class="help-toc-link"><span class="help-toc-num">3</span><div><strong>Usando o chat e a voz</strong><small>Como falar com o Valor.ia</small></div></a>
+                <a href="#help-commands" class="help-toc-link"><span class="help-toc-num">4</span><div><strong>Lista de comandos</strong><small>Tudo o que você pode pedir</small></div></a>
+                <a href="#help-examples" class="help-toc-link"><span class="help-toc-num">5</span><div><strong>Exemplos com gráficos</strong><small>Veja o resultado na tela</small></div></a>
+                <a href="#help-tips" class="help-toc-link"><span class="help-toc-num">6</span><div><strong>Dicas de bolso</strong><small>Truques para usar melhor</small></div></a>
+                <a href="#help-faq" class="help-toc-link"><span class="help-toc-num">7</span><div><strong>Perguntas comuns</strong><small>Dúvidas respondidas</small></div></a>
+                <a href="#help-glossary" class="help-toc-link"><span class="help-toc-num">8</span><div><strong>Glossário</strong><small>Palavras difíceis traduzidas</small></div></a>
+                <a href="#help-credits" class="help-toc-link"><span class="help-toc-num">9</span><div><strong>Sobre &amp; créditos</strong><small>Quem fez o Valor.ia</small></div></a>
+              </div>
+            </article>
+
+            <article class="card help-section" id="help-quickstart">
+              <div class="card-header"><h3>1. Começando em 3 passos</h3></div>
+              <p class="help-lede">É bem rapidinho. Em menos de um minuto você já registra a sua primeira despesa.</p>
+
+              <ol class="help-steps">
+                <li class="help-step">
+                  <span class="help-step-num">1</span>
+                  <div class="help-step-body">
+                    <strong>Abra o chat</strong>
+                    <p>Clique no balão <span class="help-mini-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></span> no canto superior direito (ou no botão verde no celular). Uma janela de conversa vai abrir do lado.</p>
+                  </div>
+                </li>
+                <li class="help-step">
+                  <span class="help-step-num">2</span>
+                  <div class="help-step-body">
+                    <strong>Escreva ou fale o que você fez</strong>
+                    <p>Digite um pedido simples, em português normal. Por exemplo: <em>"gastei 30 reais no mercado"</em>. Para falar, segure o microfone <span class="help-mini-icon"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 00-3 3v6a3 3 0 006 0V5a3 3 0 00-3-3z"/><path d="M19 10v1a7 7 0 01-14 0v-1"/></svg></span> e diga a frase.</p>
+                  </div>
+                </li>
+                <li class="help-step">
+                  <span class="help-step-num">3</span>
+                  <div class="help-step-body">
+                    <strong>Veja o resultado na hora</strong>
+                    <p>O Valor.ia confirma o que entendeu, atualiza o seu saldo na tela <strong>Início</strong> e guarda tudo no histórico. Pronto, você usou o programa!</p>
+                  </div>
+                </li>
+              </ol>
+
+              <div class="help-callout help-callout-info">
+                <strong>Dica:</strong> não precisa decorar nenhum comando. Fale como você falaria com uma pessoa.
+              </div>
+            </article>
+
+            <article class="card help-section" id="help-tour">
+              <div class="card-header"><h3>2. Conhecendo as abas</h3></div>
+              <p class="help-lede">O menu da esquerda tem cinco lugares. Cada um serve para uma coisa.</p>
+
+              <div class="help-tour-grid">
+                <div class="help-tour-card">
+                  <div class="help-tour-icon help-icon-green">
+                    <svg viewBox="0 0 24 24"><path d="M3 12l9-8 9 8"/><path d="M5 10v9a1 1 0 001 1h3v-5h6v5h3a1 1 0 001-1v-9"/></svg>
+                  </div>
+                  <strong>Início</strong>
+                  <p>É o painel principal. Mostra seu <strong>saldo atual</strong>, entradas e saídas do mês, um gráfico do mês e botões de atalho.</p>
+                </div>
+                <div class="help-tour-card">
+                  <div class="help-tour-icon help-icon-green">
+                    <svg viewBox="0 0 24 24"><path d="M12 2l2.4 5.4L20 9l-4.2 3.6L17 18l-5-3-5 3 1.2-5.4L4 9l5.6-1.6z" fill="currentColor" stroke="none"/></svg>
+                  </div>
+                  <strong>Painel IA</strong>
+                  <p>O <strong>painel da I.A</strong>. Mostra seu perfil, score financeiro, previsão de gastos, alertas e dicas personalizadas. Atualiza automaticamente a cada comando no chat.</p>
+                </div>
+                <div class="help-tour-card">
+                  <div class="help-tour-icon help-icon-blue">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                  </div>
+                  <strong>Metas</strong>
+                  <p>Aqui você cria <strong>objetivos</strong> (uma viagem, uma reserva, um celular novo) e acompanha o progresso até alcançar.</p>
+                </div>
+                <div class="help-tour-card">
+                  <div class="help-tour-icon help-icon-purple">
+                    <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+                  </div>
+                  <strong>Aprender</strong>
+                  <p>Recebe <strong>dicas personalizadas</strong> baseadas nos seus dados, junto com um pequeno glossário.</p>
+                </div>
+                <div class="help-tour-card">
+                  <div class="help-tour-icon help-icon-pink">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 015.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+                  </div>
+                  <strong>Ajuda</strong>
+                  <p>Esta página. Sempre que tiver dúvida, volte aqui. É o seu manual.</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="card help-section" id="help-chat">
+              <div class="card-header"><h3>3. Usando o chat e a voz</h3></div>
+              <p class="help-lede">O chat é o lugar onde você dá ordens para o Valor.ia. Tudo acontece por ali.</p>
+
+              <div class="help-chat-mock">
+                <div class="help-chat-bubble help-bubble-user">gastei 45 reais no almoço</div>
+                <div class="help-chat-bubble help-bubble-bot">Ok! Anotei <strong>R$ 45,00</strong> em <strong>alimentação</strong>. Seu saldo agora está em R$ 1.255,00.</div>
+                <div class="help-chat-bubble help-bubble-user">qual meu saldo</div>
+                <div class="help-chat-bubble help-bubble-bot">Você tem <strong>R$ 1.255,00</strong> disponíveis este mês.</div>
+              </div>
+
+              <h4 class="help-subtitle">Como falar por voz</h4>
+              <ol class="help-mini-steps">
+                <li><strong>1.</strong> Clique uma vez no microfone <span class="help-mini-icon"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 00-3 3v6a3 3 0 006 0V5a3 3 0 00-3-3z"/><path d="M19 10v1a7 7 0 01-14 0v-1"/></svg></span> (o navegador vai pedir permissão na primeira vez, então clique em <em>"Permitir"</em>).</li>
+                <li><strong>2.</strong> Fale a frase de forma calma e clara. Exemplo: <em>"adicionar receita de dois mil reais"</em>.</li>
+                <li><strong>3.</strong> Clique no quadradinho ⬛ para parar. Em poucos segundos a resposta aparece e o Valor.ia também responde em voz alta.</li>
+              </ol>
+
+              <div class="help-callout help-callout-warn">
+                <strong>Atenção com números falados:</strong> se o programa não tiver certeza do valor que você disse, ele <strong>vai perguntar antes de salvar</strong>. Basta responder <em>"sim"</em>, <em>"não"</em> ou dizer o valor certo.
+              </div>
+            </article>
+
+            <article class="card help-section" id="help-commands">
+              <div class="card-header"><h3>4. Lista completa de comandos</h3></div>
+              <p class="help-lede">Você não precisa decorar. Mas se quiser ver tudo o que dá pra pedir, está aqui, separado por assunto.</p>
+
+              <div class="help-cmd-group">
+                <div class="help-cmd-title">
+                  <span class="help-cmd-dot help-dot-red"></span>
+                  <strong>Registrar gastos (saídas)</strong>
+                </div>
+                <ul class="help-cmd-list">
+                  <li><code>gastei 30 reais no mercado</code></li>
+                  <li><code>adicionar despesa de 120 em transporte</code></li>
+                  <li><code>paguei 80 reais de farmácia</code></li>
+                  <li><code>tirei 50 do lazer</code></li>
+                </ul>
+              </div>
+
+              <div class="help-cmd-group">
+                <div class="help-cmd-title">
+                  <span class="help-cmd-dot help-dot-green"></span>
+                  <strong>Registrar entradas (receitas)</strong>
+                </div>
+                <ul class="help-cmd-list">
+                  <li><code>recebi 2500 de salário</code></li>
+                  <li><code>adicionar receita de 1000</code></li>
+                  <li><code>entrou 300 reais hoje</code></li>
+                  <li><code>caiu meu freelance de 800</code></li>
+                </ul>
+              </div>
+
+              <div class="help-cmd-group">
+                <div class="help-cmd-title">
+                  <span class="help-cmd-dot help-dot-blue"></span>
+                  <strong>Consultar saldo e gastos</strong>
+                </div>
+                <ul class="help-cmd-list">
+                  <li><code>qual meu saldo</code></li>
+                  <li><code>quanto gastei este mês</code></li>
+                  <li><code>mostrar últimas despesas</code></li>
+                  <li><code>previsão de gastos do mês</code></li>
+                </ul>
+              </div>
+
+              <div class="help-cmd-group">
+                <div class="help-cmd-title">
+                  <span class="help-cmd-dot help-dot-amber"></span>
+                  <strong>Orçamentos (limites mensais)</strong>
+                </div>
+                <ul class="help-cmd-list">
+                  <li><code>definir orçamento de 500 para alimentação</code></li>
+                  <li><code>limite de 300 para lazer</code></li>
+                  <li><code>colocar teto de 200 em transporte</code></li>
+                </ul>
+              </div>
+
+              <div class="help-cmd-group">
+                <div class="help-cmd-title">
+                  <span class="help-cmd-dot help-dot-purple"></span>
+                  <strong>Metas (objetivos)</strong>
+                </div>
+                <ul class="help-cmd-list">
+                  <li><code>criar meta viagem de 5000</code></li>
+                  <li><code>aportar 200 na meta viagem</code></li>
+                  <li><code>remover meta viagem</code></li>
+                  <li><code>mostrar minhas metas</code></li>
+                </ul>
+                <p class="help-cmd-note">Você também pode criar metas pelo botão <strong>"Nova meta"</strong> na aba <strong>Metas</strong>.</p>
+              </div>
+
+              <div class="help-cmd-group">
+                <div class="help-cmd-title">
+                  <span class="help-cmd-dot help-dot-teal"></span>
+                  <strong>Planos recorrentes (todo mês)</strong>
+                </div>
+                <ul class="help-cmd-list">
+                  <li><code>adicionar plano de aluguel de 1200 todo mês</code></li>
+                  <li><code>plano de salário de 3000 mensal</code></li>
+                  <li><code>mostrar planejamento financeiro</code></li>
+                </ul>
+              </div>
+
+              <div class="help-cmd-group">
+                <div class="help-cmd-title">
+                  <span class="help-cmd-dot help-dot-pink"></span>
+                  <strong>Análise e dicas</strong>
+                </div>
+                <ul class="help-cmd-list">
+                  <li><code>simular 6 meses</code></li>
+                  <li><code>mostrar alertas</code></li>
+                  <li><code>me dê uma dica</code></li>
+                  <li><code>qual meu perfil financeiro</code></li>
+                  <li><code>como foi calculada a previsão</code></li>
+                </ul>
+              </div>
+
+              <div class="help-cmd-group">
+                <div class="help-cmd-title">
+                  <span class="help-cmd-dot help-dot-gray"></span>
+                  <strong>Corrigir um erro</strong>
+                </div>
+                <ul class="help-cmd-list">
+                  <li><code>desfazer último lançamento</code></li>
+                  <li><code>cancelar último registro</code></li>
+                  <li><code>inverter última transação</code></li>
+                </ul>
+                <p class="help-cmd-note">Se você registrou algo errado, esses comandos resolvem em segundos.</p>
+              </div>
+            </article>
+
+            <article class="card help-section" id="help-examples">
+              <div class="card-header"><h3>5. Exemplos com gráficos</h3></div>
+              <p class="help-lede">Veja como o Valor.ia mostra a sua vida financeira na tela.</p>
+
+              <div class="help-example">
+                <div class="help-example-text">
+                  <strong>Resumo do mês</strong>
+                  <p>Quando você tem entradas e saídas, a aba <strong>Início</strong> desenha um gráfico assim, com as <span class="help-color-green">barras verdes</span> mostrando o que entrou e as <span class="help-color-red">vermelhas</span> o que saiu.</p>
+                </div>
+                <div class="help-example-chart">
+                  <div class="help-bar-row"><span class="help-bar-label">Sem 1</span><div class="help-bar"><div class="help-bar-fill help-bar-green" style="width:65%"></div></div><span class="help-bar-val">R$ 1.300</span></div>
+                  <div class="help-bar-row"><span class="help-bar-label">Sem 1</span><div class="help-bar"><div class="help-bar-fill help-bar-red" style="width:35%"></div></div><span class="help-bar-val">R$ 700</span></div>
+                  <div class="help-bar-row"><span class="help-bar-label">Sem 2</span><div class="help-bar"><div class="help-bar-fill help-bar-green" style="width:80%"></div></div><span class="help-bar-val">R$ 1.600</span></div>
+                  <div class="help-bar-row"><span class="help-bar-label">Sem 2</span><div class="help-bar"><div class="help-bar-fill help-bar-red" style="width:50%"></div></div><span class="help-bar-val">R$ 1.000</span></div>
+                </div>
+              </div>
+
+              <div class="help-example">
+                <div class="help-example-text">
+                  <strong>Gastos por categoria</strong>
+                  <p>No <strong>Início</strong>, o card "Top categorias" mostra onde o dinheiro está indo. Para análise completa por categoria, com sinais comportamentais e perfil, abra o <strong>Painel</strong>.</p>
+                </div>
+                <div class="help-example-chart">
+                  <div class="help-bar-row"><span class="help-bar-label">Mercado</span><div class="help-bar"><div class="help-bar-fill help-bar-amber" style="width:90%"></div></div><span class="help-bar-val">R$ 540</span></div>
+                  <div class="help-bar-row"><span class="help-bar-label">Transporte</span><div class="help-bar"><div class="help-bar-fill help-bar-amber" style="width:55%"></div></div><span class="help-bar-val">R$ 320</span></div>
+                  <div class="help-bar-row"><span class="help-bar-label">Lazer</span><div class="help-bar"><div class="help-bar-fill help-bar-amber" style="width:30%"></div></div><span class="help-bar-val">R$ 180</span></div>
+                  <div class="help-bar-row"><span class="help-bar-label">Saúde</span><div class="help-bar"><div class="help-bar-fill help-bar-amber" style="width:18%"></div></div><span class="help-bar-val">R$ 110</span></div>
+                </div>
+              </div>
+
+              <div class="help-example">
+                <div class="help-example-text">
+                  <strong>Progresso de meta</strong>
+                  <p>Cada meta na aba <strong>Metas</strong> mostra uma barrinha de progresso. Quanto mais cheia, mais perto você está de conquistar.</p>
+                </div>
+                <div class="help-example-chart">
+                  <div class="help-goal-mock">
+                    <div class="help-goal-head"><strong>Viagem de férias</strong><span>R$ 2.400 de R$ 5.000</span></div>
+                    <div class="help-progress"><div class="help-progress-fill" style="width:48%"></div></div>
+                    <small>48% concluído · faltam R$ 2.600</small>
+                  </div>
+                  <div class="help-goal-mock">
+                    <div class="help-goal-head"><strong>Reserva de emergência</strong><span>R$ 4.500 de R$ 6.000</span></div>
+                    <div class="help-progress"><div class="help-progress-fill" style="width:75%"></div></div>
+                    <small>75% concluído · faltam R$ 1.500</small>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="card help-section" id="help-tips">
+              <div class="card-header"><h3>6. Dicas de bolso</h3></div>
+              <ul class="help-tips-list">
+                <li><span class="help-bullet">★</span><div><strong>Anote no momento.</strong> Quanto antes registrar o gasto, mais fácil de lembrar quanto e onde.</div></li>
+                <li><span class="help-bullet">★</span><div><strong>Use categorias simples.</strong> "Mercado", "Transporte", "Lazer" funcionam melhor do que nomes muito específicos.</div></li>
+                <li><span class="help-bullet">★</span><div><strong>Crie uma meta pequena primeiro.</strong> Comece com R$ 100 ou R$ 500. Ver o progresso anima muito mais que uma meta gigante.</div></li>
+                <li><span class="help-bullet">★</span><div><strong>Defina orçamento por categoria.</strong> Assim o Valor.ia te avisa antes de você passar do limite.</div></li>
+                <li><span class="help-bullet">★</span><div><strong>Peça uma dica.</strong> Diga <em>"me dê uma dica"</em> quando estiver perdido, o sistema olha seus dados e sugere algo útil.</div></li>
+                <li><span class="help-bullet">★</span><div><strong>Confie nos atalhos.</strong> Os botões da aba Início ("Ver saldo", "Total do mês", "Nova meta", "Pedir dica") fazem o trabalho com um clique.</div></li>
+                <li><span class="help-bullet">★</span><div><strong>Use o modo escuro à noite.</strong> O botão de lua/sol fica no canto inferior esquerdo da barra lateral.</div></li>
+              </ul>
+            </article>
+
+            <article class="card help-section" id="help-faq">
+              <div class="card-header"><h3>7. Perguntas comuns</h3></div>
+              <div class="help-faq">
+                <details class="help-faq-item">
+                  <summary>Meus dados ficam salvos onde?</summary>
+                  <p>Tudo fica no seu próprio computador, em um arquivo chamado <code>finance.db</code>. Nada vai para a internet, nenhuma conta de banco é acessada. É um modo <strong>sandbox</strong> (caixa de areia), pensado para você praticar e organizar suas finanças com segurança.</p>
+                </details>
+                <details class="help-faq-item">
+                  <summary>Errei um valor. E agora?</summary>
+                  <p>Sem stress. Diga ou escreva <code>desfazer último lançamento</code> e o registro errado some. Depois é só lançar o valor certo.</p>
+                </details>
+                <details class="help-faq-item">
+                  <summary>Posso usar no celular?</summary>
+                  <p>Sim! Abra o Valor.ia pelo navegador do celular. A tela se ajusta sozinha e o menu vai para a parte de baixo. Para abrir essa página de Ajuda, toque no botão <strong>≡</strong> no topo da tela e escolha <strong>Ajuda</strong>.</p>
+                </details>
+                <details class="help-faq-item">
+                  <summary>O microfone não funciona, e agora?</summary>
+                  <p>Verifique se o navegador pediu permissão para usar o microfone. Se você negou sem querer, vá nas configurações do site (cadeado ao lado do endereço) e libere o microfone. Você sempre pode usar o teclado em vez da voz.</p>
+                </details>
+                <details class="help-faq-item">
+                  <summary>O que é "previsão de gastos"?</summary>
+                  <p>É uma estimativa de quanto você ainda vai gastar até o fim do mês, com base no que você lançou até agora e nos seus planos recorrentes. É só um chute educado, não uma promessa.</p>
+                </details>
+                <details class="help-faq-item">
+                  <summary>O que é "plano recorrente"?</summary>
+                  <p>É uma despesa ou receita que <strong>se repete todo mês</strong>, como aluguel ou salário. Cadastre uma vez e o Valor.ia já considera nas previsões dos próximos meses.</p>
+                </details>
+                <details class="help-faq-item">
+                  <summary>Posso apagar tudo e começar do zero?</summary>
+                  <p>Sim. Quem instalou o Valor.ia pode rodar a ferramenta <code>tools/reset_demo.py</code> para limpar o banco. No uso do dia a dia, você não precisa disso, basta ir apagando os lançamentos errados, um por um, com <em>"desfazer"</em>.</p>
+                </details>
+              </div>
+            </article>
+
+            <article class="card help-section" id="help-glossary">
+              <div class="card-header"><h3>8. Glossário (palavras difíceis explicadas)</h3></div>
+              <div class="help-glossary">
+                <div class="help-gloss-item"><strong>Saldo</strong><p>Quanto sobrou. É o que entrou menos o que saiu.</p></div>
+                <div class="help-gloss-item"><strong>Receita</strong><p>Dinheiro que <em>entra</em>: salário, mesada, freelance, presente.</p></div>
+                <div class="help-gloss-item"><strong>Despesa</strong><p>Dinheiro que <em>sai</em>: mercado, conta de luz, lanche.</p></div>
+                <div class="help-gloss-item"><strong>Categoria</strong><p>O grupo do gasto. Ex: "alimentação", "transporte", "lazer".</p></div>
+                <div class="help-gloss-item"><strong>Orçamento</strong><p>Limite que você define para uma categoria no mês. Tipo: "no máximo R$ 500 em lazer".</p></div>
+                <div class="help-gloss-item"><strong>Meta</strong><p>Um objetivo com valor e (se quiser) prazo. Ex: "juntar R$ 5.000 para a viagem".</p></div>
+                <div class="help-gloss-item"><strong>Aporte</strong><p>Cada vez que você guarda um valor para uma meta. "Coloquei mais R$ 100 na meta da viagem" = aporte.</p></div>
+                <div class="help-gloss-item"><strong>Plano recorrente</strong><p>Algo que se repete todo mês, como aluguel ou salário.</p></div>
+                <div class="help-gloss-item"><strong>Previsão</strong><p>Estimativa de quanto você ainda vai gastar até o fim do mês.</p></div>
+                <div class="help-gloss-item"><strong>Sandbox</strong><p>Modo "caixa de areia": tudo simulado e seguro, sem mexer em conta real.</p></div>
+                <div class="help-gloss-item"><strong>NLU</strong><p>É a parte inteligente que <em>entende</em> o que você fala em português.</p></div>
+                <div class="help-gloss-item"><strong>STT / TTS</strong><p>STT = sua voz vira texto. TTS = o texto do programa vira voz.</p></div>
+              </div>
+            </article>
+
+            <article class="card help-footer-card">
+              <div class="help-footer-text">
+                <strong>Ainda com dúvida?</strong>
+                <p>Volte ao <strong>Início</strong> e faça <em>“Pedir dica”</em>, ou pergunte no chat com voz: <em>“como crio um orçamento de lazer?”</em> A Valor.ia responde guiada pelo que já sabe do seu mês.</p>
+              </div>
+            </article>
+
+            <article class="card credits-card" id="help-credits">
+              <div class="credits-head">
+                <div class="credits-avatar" aria-hidden="true">JC</div>
+                <div class="credits-head-text">
+                  <span class="credits-eyebrow">Sobre o projeto</span>
+                  <h2>Valor.ia</h2>
+                  <p>Assistente financeiro pessoal com Inteligência Artificial, voz em português e modo sandbox.</p>
+                </div>
+              </div>
+              <div class="credits-body">
+                <div class="credits-block">
+                  <small>Criação, design e desenvolvimento</small>
+                  <strong>João Carvalho</strong>
+                </div>
+                <div class="credits-block">
+                  <small>Ano</small>
+                  <strong><span id="credits-year">2026</span></strong>
+                </div>
+                <div class="credits-block">
+                  <small>Stack</small>
+                  <strong>Python · Flask · SQLite · Vanilla JS</strong>
+                </div>
+              </div>
+              <div class="credits-footer">
+                <span aria-hidden="true">©</span>
+                <span><span id="credits-year-bottom">2026</span> João Carvalho · Todos os direitos reservados.</span>
+              </div>
+            </article>
+
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <aside class="chat-panel" id="chat-panel">
+      <div class="chat-header">
+        <div class="chat-header-info">
+          <div class="chat-avatar" id="chat-avatar">
+            <svg viewBox="0 0 36 36"><path d="M8 24V16l6-6 5 5 8-8" fill="none" stroke="#34d399" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/><path d="M25 7h4v4" fill="none" stroke="#60a5fa" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>
+            <span class="chat-avatar-pulse" aria-hidden="true"></span>
+          </div>
+          <div class="chat-header-meta">
+            <div class="chat-header-name">
+              <strong>Valor.ia</strong>
+              <span class="ai-badge" title="Assistente com Inteligência Artificial">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 5.4L20 9l-4.2 3.6L17 18l-5-3-5 3 1.2-5.4L4 9l5.6-1.6z" fill="currentColor"/></svg>
+                IA
+              </span>
+            </div>
+            <span class="chat-status" id="chat-status">
+              <span class="chat-status-dot" aria-hidden="true"></span>
+              <span id="chat-status-text">Online · pronta para ajudar</span>
+            </span>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" id="chat-close" title="Fechar chat">
+          <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="chat-messages" id="chat-messages">
+      </div>
+
+      <div class="chat-suggestions" id="chat-suggestions">
+        <button type="button" class="suggestion-chip" data-suggestion="qual meu saldo">Meu saldo</button>
+        <button type="button" class="suggestion-chip" data-suggestion="quanto gastei este mês">Gastos do mês</button>
+        <button type="button" class="suggestion-chip" data-suggestion="me dê uma dica">Uma dica</button>
+      </div>
+
+      <form class="chat-input" id="chat-form">
+        <button type="button" class="voice-btn" id="voice-btn" title="Gravar por voz">
+          <svg viewBox="0 0 24 24" class="mic-icon"><path d="M12 2a3 3 0 00-3 3v6a3 3 0 006 0V5a3 3 0 00-3-3z"/><path d="M19 10v1a7 7 0 01-14 0v-1"/><path d="M12 18v3M8 21h8"/></svg>
+          <svg viewBox="0 0 24 24" class="stop-icon" hidden><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+          <span class="voice-wave" id="voice-wave"></span>
+        </button>
+        <button type="button" class="tts-stop-btn" id="tts-stop-btn" title="Parar áudio" hidden>
+          <svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+        <input type="text" id="chat-input" placeholder="Escreva seu pedido..." autocomplete="off" maxlength="220">
+        <button type="submit" class="send-btn" id="send-btn" title="Enviar" disabled>
+          <svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+        </button>
+      </form>
+    </aside>
+  </div>
+
+  <nav class="mobile-nav" id="mobile-nav">
+    <button type="button" class="mobile-nav-btn is-active" data-screen="inicio">
+      <svg viewBox="0 0 24 24"><path d="M3 12l9-8 9 8"/><path d="M5 10v9a1 1 0 001 1h3v-5h6v5h3a1 1 0 001-1v-9"/></svg>
+      <span>Início</span>
+    </button>
+    <button type="button" class="mobile-nav-btn mobile-nav-btn-agente" data-screen="agente">
+      <svg viewBox="0 0 24 24"><path d="M12 2l2.4 5.4L20 9l-4.2 3.6L17 18l-5-3-5 3 1.2-5.4L4 9l5.6-1.6z" fill="currentColor" stroke="none"/></svg>
+      <span>Painel</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" id="mobile-chat-btn">
+      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      <span>Chat</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-screen="metas">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+      <span>Metas</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-screen="aprender">
+      <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      <span>Aprender</span>
+    </button>
+  </nav>
+
+  <div class="overlay" id="overlay" hidden></div>
+
+  <div class="modal" id="goal-modal" hidden>
+    <div class="modal-backdrop" id="goal-backdrop"></div>
+    <div class="modal-content">
+      <div class="modal-head">
+        <h2>Nova meta</h2>
+        <button type="button" class="icon-btn" id="goal-close">
+          <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="goal-form" class="modal-form">
+        <label for="goal-name">Nome da meta</label>
+        <input id="goal-name" type="text" maxlength="60" placeholder="Ex: Reserva de emergência" required>
+        <label for="goal-target">Quanto quer guardar (R$)</label>
+        <input id="goal-target" type="number" min="1" step="0.01" inputmode="decimal" placeholder="5000" required>
+        <div class="preset-row">
+          <button type="button" class="preset" data-goal-val="1000">R$ 1.000</button>
+          <button type="button" class="preset" data-goal-val="3000">R$ 3.000</button>
+          <button type="button" class="preset" data-goal-val="10000">R$ 10.000</button>
+        </div>
+        <label for="goal-date">Prazo (opcional)</label>
+        <input id="goal-date" type="date">
+        <div class="goal-preview" id="goal-preview">
+          <p>Preencha os campos para ver o resumo da meta.</p>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="goal-submit">Salvar meta</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="onboarding-modal" hidden>
+    <div class="modal-content onboarding-content">
+      <div class="onboarding-progress">
+        <span id="onboard-step-label">Passo 1 de 3</span>
+        <div class="progress-track"><div class="progress-fill" id="onboard-progress"></div></div>
+      </div>
+
+      <div class="onboard-step" data-step="1">
+        <div class="onboard-icon">
+          <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="none" stroke="#34d399" stroke-width="2"/><path d="M14 30V22l6-6 4 4 7-7" fill="none" stroke="#34d399" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>
+        </div>
+        <h2>Bem-vindo ao Valor.ia</h2>
+        <p>Um ambiente de simulação no seu aparelho para organizar suas finanças com calma, sem conectar a contas bancárias reais.</p>
+      </div>
+
+      <div class="onboard-step" data-step="2" hidden>
+        <h2>Qual seu objetivo agora?</h2>
+        <div class="choice-grid" id="onboard-choices">
+          <button type="button" class="choice-btn" data-objective="reserva"><strong>Montar uma reserva</strong><span>Criar um colchão para imprevistos</span></button>
+          <button type="button" class="choice-btn" data-objective="contas"><strong>Organizar contas</strong><span>Sair do aperto e respirar melhor</span></button>
+          <button type="button" class="choice-btn" data-objective="viagem"><strong>Juntar para viagem</strong><span>Guardar aos poucos para um plano</span></button>
+          <button type="button" class="choice-btn" data-objective="compra"><strong>Compra importante</strong><span>Alcançar um objetivo concreto</span></button>
+        </div>
+      </div>
+
+      <div class="onboard-step" data-step="3" hidden>
+        <h2>Sua primeira meta</h2>
+        <p id="onboard-goal-name">Nome: Reserva tranquila</p>
+        <label for="onboard-target">Quanto quer guardar?</label>
+        <input id="onboard-target" type="number" min="1" step="0.01" inputmode="decimal" placeholder="1000">
+        <div class="preset-row">
+          <button type="button" class="preset" data-onboard-val="500">R$ 500</button>
+          <button type="button" class="preset" data-onboard-val="1000">R$ 1.000</button>
+          <button type="button" class="preset" data-onboard-val="3000">R$ 3.000</button>
+        </div>
+        <label for="onboard-date">Até quando?</label>
+        <input id="onboard-date" type="date">
+        <div class="goal-preview" id="onboard-preview"><p>Preencha para ver o resumo.</p></div>
+      </div>
+
+      <p class="form-error" id="onboard-error" hidden></p>
+      <div class="onboard-actions">
+        <button type="button" class="btn btn-ghost" id="onboard-back" hidden>Voltar</button>
+        <button type="button" class="btn btn-primary" id="onboard-next">Continuar</button>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" class="back-to-top" id="back-to-top" aria-label="Voltar ao topo" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+    <span>Topo</span>
+  </button>
+
+  <div class="modal" id="aporte-modal" hidden>
+    <div class="modal-backdrop" id="aporte-backdrop"></div>
+    <div class="modal-content aporte-modal-content">
+      <div class="modal-head">
+        <h2>Aportar em meta</h2>
+        <button type="button" class="icon-btn" id="aporte-close">
+          <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p class="aporte-target-name" id="aporte-target-name">Meta</p>
+      <form id="aporte-form" class="modal-form">
+        <label for="aporte-amount">Quanto deseja guardar agora (R$)</label>
+        <input id="aporte-amount" type="number" min="1" step="0.01" inputmode="decimal" placeholder="100" required>
+        <div class="preset-row">
+          <button type="button" class="preset" data-aporte-val="50">R$ 50</button>
+          <button type="button" class="preset" data-aporte-val="100">R$ 100</button>
+          <button type="button" class="preset" data-aporte-val="200">R$ 200</button>
+          <button type="button" class="preset" data-aporte-val="500">R$ 500</button>
+        </div>
+        <div class="aporte-ai-hint" id="aporte-ai-hint">
+          <span class="ai-mini-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 5.4L20 9l-4.2 3.6L17 18l-5-3-5 3 1.2-5.4L4 9l5.6-1.6z" fill="currentColor"/></svg> IA</span>
+          <span id="aporte-ai-hint-text">Defina o valor — em seguida a I.A registra o aporte com confirmação.</span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="aporte-submit">Confirmar aporte</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="confirm-modal" hidden>
+    <div class="modal-backdrop" id="confirm-backdrop"></div>
+    <div class="modal-content confirm-dialog">
+      <div class="confirm-icon" id="confirm-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="10"/></svg>
+      </div>
+      <h2 id="confirm-title">Tem certeza?</h2>
+      <p id="confirm-message">Essa ação não pode ser desfeita.</p>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-ghost" id="confirm-cancel">Cancelar</button>
+        <button type="button" class="btn btn-confirm-danger" id="confirm-ok">Remover</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+  <div class="sr-only" id="sr-live" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    window.__VALORIA_INITIAL_STATE__ = {{ initial_state|default({}, true)|tojson }};
+    window.__VALORIA_CSRF__ = "{{ csrf_token|default('', true) }}";
+    window.__VALORIA_API_BASE__ = {{ api_base_url|default('', true)|tojson }};
+  </script>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>
